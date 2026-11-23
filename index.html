@@ -1942,9 +1942,11 @@ function matchRule(cat, rules) {
 
 // Material comes ONLY from the sheet. A blank cell used to be guessed from the category
 // (every necktie became "Silk"), so products showed under a material nobody entered.
-// Now a blank is its own honest bucket: "Not specified".
-function getMaterial(p) { return (p.material && p.material.length) ? p.material : ['Not specified']; }
-function getStyle(p) { return (p.style && p.style.length) ? p.style : [matchRule(p.cat, STYLE_RULES)]; }
+// A blank connects to nothing: it is not counted under any material and is not matched
+// by any material tick; the product only shows when no material is ticked.
+function getMaterial(p) { return (p.material && p.material.length) ? p.material : []; }
+// Same rule for style: only what the sheet says (no category guess); blank connects to nothing.
+function getStyle(p) { return (p.style && p.style.length) ? p.style : []; }
 
 // ===== AUTO COLOR DETECTION FROM IMAGES =====
 // Detects dominant product color by sampling image pixels (ignoring light background).
@@ -2842,6 +2844,12 @@ function buildFilterSidebar() {
     Object.entries(styleCounts).sort((a,b)=>a[0].localeCompare(b[0]))
       .map(([s,c]) => `<label class="fopt"><input type="checkbox" name="f-style" value="${s}" ${checkedStyles.indexOf(s)!==-1?'checked':''} onchange="renderProducts()"> ${s}<span class="fopt-count">${c}</span></label>`)
       .join('');
+
+  // Hide the Material / Style blocks entirely when the sheet has no values for this view
+  [['filter-materials', matCounts], ['filter-styles', styleCounts]].forEach(function(x) {
+    var box = document.getElementById(x[0]);
+    if (box && box.parentElement && box.parentElement.parentElement) box.parentElement.style.display = Object.keys(x[1]).length ? '' : 'none';
+  });
 
   // Show Pattern filter ONLY if sheet has pattern data — alphabetical (A-Z)
   const patternGroup = document.getElementById('pattern-filter-group');
