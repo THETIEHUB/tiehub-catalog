@@ -2047,6 +2047,9 @@ function detectColorFromImage(imgUrl, sku, callback) {
 
 // Analyse colors for all products in the current category (async, then rebuild filter)
 function analyzeColorsForCategory(products, done) {
+  // Colour now comes ONLY from the sheet. Guessing a colour from the photo for
+  // products with a blank colour is switched off (blank connects to nothing).
+  done(); return;
   var pending = 0, analyzed = 0;
   var toScan = products.filter(function(p){ return p.img && !p.color && !COLOR_CACHE[p.sku]; }).slice(0, 200); // cap per pass
   if (!toScan.length) { done(); return; }
@@ -2936,8 +2939,8 @@ function buildFilterSidebar() {
         .join('');
   } else {
     // No colors detected yet — show subtle detecting hint
-    colorGroup.style.display = 'block';
-    document.getElementById('filter-colors').innerHTML = '<div style="font-family:var(--f-ui);font-size:0.62rem;color:var(--muted2);font-style:italic;padding:0.3rem 0">Detecting colors from images…</div>';
+    colorGroup.style.display = 'none';
+    document.getElementById('filter-colors').innerHTML = '';
   }
 }
 
