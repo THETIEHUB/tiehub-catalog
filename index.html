@@ -1908,6 +1908,7 @@ const MATERIAL_GROUP_WHITELIST = {
 };
 
 function isPlausibleMaterial(cat, material) {
+  if (material === 'Not specified') return true;
   var group = matchRule(cat, MATERIAL_RULES);
   var whitelist = MATERIAL_GROUP_WHITELIST[group];
   if (!whitelist) return true; // unclassified category — don't restrict
@@ -1939,7 +1940,10 @@ function matchRule(cat, rules) {
   return 'Other';
 }
 
-function getMaterial(p) { return (p.material && p.material.length) ? p.material : [matchRule(p.cat, MATERIAL_RULES)]; }
+// Material comes ONLY from the sheet. A blank cell used to be guessed from the category
+// (every necktie became "Silk"), so products showed under a material nobody entered.
+// Now a blank is its own honest bucket: "Not specified".
+function getMaterial(p) { return (p.material && p.material.length) ? p.material : ['Not specified']; }
 function getStyle(p) { return (p.style && p.style.length) ? p.style : [matchRule(p.cat, STYLE_RULES)]; }
 
 // ===== AUTO COLOR DETECTION FROM IMAGES =====
@@ -3567,7 +3571,7 @@ async function exportCatalogLookbook(perPage) {
     var isHero = perPage === 1;
     var cellsHTML = group.map(function(p){
       var materialArr = (typeof getMaterial === 'function' ? plausibleMaterials(p.cat, getMaterial(p)) : []) || [];
-      var material = materialArr.join(', ');
+      var material = materialArr.filter(function(m){ return m !== 'Not specified'; }).join(', ');
       var imgBlock = p.img
         ? '<img src="'+p.img+'" onerror="this.parentNode.innerHTML=lbMissingImgHTML();">'
         : lbMissingImgHTML();
