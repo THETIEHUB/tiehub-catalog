@@ -5506,6 +5506,7 @@ function renderEmpOrders() {
 function exportOrderPDF(po) {
   var win = window.open('', '_blank');
   if (!win) { alert('Please allow pop-ups for this site and try again.'); return; }
+  try { win.document.write('<!doctype html><title>Purchase Order</title><body style="font-family:sans-serif;background:#FAF6EF;color:#1A1610;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><div style="font-size:20px;margin-bottom:8px">Preparing your purchase order&hellip;</div><div style="font-size:13px;color:#8B6F1F">Large orders can take up to a minute</div></div></body>'); } catch(e) {}
 
   var url = BACKEND_URL + '?action=get_order_invoice'
     + '&po=' + encodeURIComponent(po)
@@ -5660,6 +5661,7 @@ function exportOrderPDF(po) {
       + '<\/script>'
       + '</body></html>';
 
+    win.document.open();
     win.document.write(html);
     win.document.close();
     }); // end Promise.all image pre-loading
