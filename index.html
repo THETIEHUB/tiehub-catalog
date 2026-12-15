@@ -94,6 +94,9 @@ body{background:var(--cream);color:var(--text);font-family:var(--f-body);min-hei
 .acct-val{font-family:var(--f-body);font-size:0.95rem;color:var(--dark)}
 .order-hist-row{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;padding:0.9rem 1.5rem;border-bottom:1px solid var(--border);gap:1rem;transition:background 0.15s}
 .order-hist-row:hover{background:var(--cream2)}
+.order-hist-click:hover{background:#FDFBF6}
+.order-hist-view{margin-top:4px;font-family:var(--f-ui);font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.order-hist-click:hover .order-hist-view{text-decoration:underline}
 .order-hist-po{font-family:var(--f-ui);font-size:0.65rem;letter-spacing:0.1em;color:var(--gold);font-weight:600}
 .order-hist-date{font-family:var(--f-ui);font-size:0.6rem;color:var(--muted);margin-top:2px}
 .order-hist-detail{font-family:var(--f-ui);font-size:0.6rem;color:var(--muted2)}
@@ -7774,7 +7777,7 @@ function loadOrderHistory(gstin) {
       // Invoice button — opens the uploaded invoice PDF directly
       var invBtn = '';
       if (o.inv && o.invUrl) {
-        invBtn = '<button onclick="window.open(\'' + o.invUrl + '\',\'_blank\')" '
+        invBtn = '<button onclick="event.stopPropagation();window.open(\'' + o.invUrl + '\',\'_blank\')" '
           + 'style="background:none;border:1px solid var(--gold);color:var(--gold);padding:3px 10px;font-family:var(--f-ui);font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;font-weight:500;transition:all 0.15s;margin-top:5px;display:inline-block" '
           + 'onmouseover="this.style.background=\'var(--gold)\';this.style.color=\'var(--cream)\'" '
           + 'onmouseout="this.style.background=\'none\';this.style.color=\'var(--gold)\'">'
@@ -7792,10 +7795,14 @@ function loadOrderHistory(gstin) {
           + '</div>';
       }
 
-      return '<div class="order-hist-row" style="display:grid;grid-template-columns:1fr 1fr auto;align-items:start;padding:1rem 1.5rem;border-bottom:1px solid var(--border);gap:1rem">'
+      var safePo = String(o.po).replace(/'/g, "\\'");
+      return '<div class="order-hist-row order-hist-click" role="button" tabindex="0" title="View this purchase order" '
+        + 'onclick="exportOrderPDF(\'' + safePo + '\')" onkeydown="if(event.key===\'Enter\')exportOrderPDF(\'' + safePo + '\')" '
+        + 'style="display:grid;grid-template-columns:1fr 1fr auto;align-items:start;padding:1rem 1.5rem;border-bottom:1px solid var(--border);gap:1rem;cursor:pointer">'
         + '<div>'
         + '<div class="order-hist-po">' + o.po + '</div>'
         + '<div class="order-hist-date">' + dateStr + '</div>'
+        + '<div class="order-hist-view">View purchase order &rsaquo;</div>'
         + invBtn
         + '</div>'
         + '<div>'
