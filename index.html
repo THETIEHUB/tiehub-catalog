@@ -2339,7 +2339,7 @@ document.addEventListener('click', function(e){
   });
 });
 
-// ===== MARKED PDF -> CART (staff only) =====
+// ===== MARKED PDF -> CART (Rajul's desk only for now) =====
 // A customer is sent our Product List PDF, marks the pieces they want (circle, tick,
 // cross, highlighter, any colour, drawn with any markup tool) and sends it back. The
 // salesperson uploads it here. We read every page twice with pdf.js - once WITHOUT the
@@ -2351,7 +2351,7 @@ document.addEventListener('click', function(e){
 // Xodo, Drawboard, etc). A PDF that was flattened (marks baked into the page) or a photo has
 // no markup layer to compare against and cannot be read this way.
 function canUseMarkedPdf() {
-  return !!EMP_PROFILE;   // every signed-in staff member (customers never see it)
+  return !!(EMP_PROFILE && /rajul/i.test(String(EMP_PROFILE.name || '')));   // Rajul's desk only for now
 }
 function syncBulkMarkedBtn() {
   var w = document.getElementById('bulk-marked-wrap');
@@ -2539,7 +2539,7 @@ function onMarkedPdfPicked(event) {
   var file = event.target.files && event.target.files[0];
   event.target.value = '';
   if (!file) return;
-  if (!canUseMarkedPdf()) { alert('This feature is for staff only.'); return; }
+  if (!canUseMarkedPdf()) { alert('This feature is only switched on for Rajul right now.'); return; }
   if (!PRODUCTS.length) { alert('The product list is still loading. Please try again in a few seconds.'); return; }
   if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
     alert('Please upload the PDF the customer marked.\n\nA photo or screenshot cannot be read automatically - the markup has to be saved inside a PDF.');
@@ -2573,9 +2573,8 @@ function showMarkedReview_(res, fileName) {
   } else {
     body = '<div style="padding:0.7rem 1.2rem;font-family:var(--f-ui);font-size:0.68rem;color:var(--muted);border-bottom:1px solid var(--border);line-height:1.5">'
       + '<strong style="color:var(--dark)">' + rows.length + ' marked product(s)</strong> found on ' + res.pagesWithMarks + ' of ' + res.pages + ' page(s) in &ldquo;' + esc(fileName) + '&rdquo;. '
-      + 'The small picture is what the customer drew on that card. Every product is added with quantity 1 - change it only where needed. Untick anything that is wrong, then add to cart.'
-      + '<div style="margin-top:0.5rem;display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap"><label>Quantity for all ticked: <input id="mk-allqty" type="number" min="1" value="1" style="width:64px;padding:0.25rem;border:1px solid var(--border2);font-family:var(--f-ui)"></label>'
-      + '<button type="button" onclick="markedApplyQty_()" style="background:var(--cream2);border:1px solid var(--border2);padding:0.3rem 0.7rem;font-family:var(--f-ui);font-size:0.62rem;cursor:pointer">Apply</button></div></div>'
+      + 'The small picture is what the customer drew on that card. Each ticked product is added to the cart with quantity 1. Untick anything that is wrong, then add to cart.'
+      + '</div>'
       + '<div id="mk-rows" style="overflow-y:auto;flex:1;padding:0.3rem 0">'
       + rows.map(function(r, i) {
           var p = r.product, avail = totalAvail(p);
@@ -2588,7 +2587,7 @@ function showMarkedReview_(res, fileName) {
             + '<div style="font-size:0.64rem;color:var(--muted)">' + esc(p.cat || '') + ' &middot; Rs ' + Number(p.mrp || 0).toLocaleString('en-IN') + ' &middot; page ' + r.page + '</div>'
             + '<div style="font-size:0.62rem;color:' + (avail > 0 ? 'var(--muted2)' : '#B03A2E') + '">' + (avail > 0 ? avail + ' in stock' : 'Out of stock') + (weak ? ' &middot; <span style="color:#B7791F">please check this one</span>' : '') + '</div>'
             + '</div>'
-            + '<input type="number" min="1" max="' + Math.max(avail, 1) + '" value="1" class="mk-qty" data-i="' + i + '" ' + (avail > 0 ? '' : 'disabled') + ' style="width:62px;padding:0.35rem;border:1px solid var(--border2);font-family:var(--f-ui);flex:none">'
+            + '<div style="flex:none;font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2)">Qty 1</div>'
             + '</div>';
         }).join('')
       + '</div>'
@@ -2607,26 +2606,15 @@ function showMarkedReview_(res, fileName) {
   window._markedRows = rows;
 }
 
-function markedApplyQty_() {
-  var v = Math.max(1, parseInt(document.getElementById('mk-allqty').value, 10) || 1);
-  document.querySelectorAll('#marked-review .mk-qty:not([disabled])').forEach(function(inp) {
-    var max = parseInt(inp.max, 10) || v;
-    inp.value = Math.min(v, max);
-  });
-}
-
 function markedAddToCart_() {
   var rows = window._markedRows || [], added = 0, pcs = 0, capped = [];
   document.querySelectorAll('#marked-review .mk-chk').forEach(function(chk) {
     if (!chk.checked) return;
     var i = parseInt(chk.getAttribute('data-i'), 10), r = rows[i]; if (!r) return;
-    var qtyEl = document.querySelector('#marked-review .mk-qty[data-i="' + i + '"]');
-    var qty = Math.max(1, parseInt(qtyEl && qtyEl.value, 10) || 1);
-    var max = totalAvail(r.product);
-    if (max <= 0) return;
-    if (qty > max) { qty = max; capped.push(r.sku); }
+    var qty = 1;   // always exactly 1 piece per marked product
+    if (totalAvail(r.product) <= 0) return;
     // set (not add) so uploading the same PDF twice never doubles the quantity
-    cart[r.product.sku] = Math.max(cart[r.product.sku] || 0, qty);
+    cart[r.product.sku] = Math.max(cart[r.product.sku] || 0, 1);
     added++; pcs += qty;
   });
   if (!added) { alert('Nothing is ticked.'); return; }
@@ -2634,7 +2622,6 @@ function markedAddToCart_() {
   var m = document.getElementById('marked-review'); if (m) m.remove();
   var bc = document.getElementById('bulk-choice'); if (bc) bc.style.display = 'none';
   togglePanel();
-  if (capped.length) alert(added + ' product(s), ' + pcs + ' pcs added to the cart.\n\nQuantity was reduced to the available stock for: ' + capped.join(', '));
 }
 
 function onBulkFilePicked(event) {
