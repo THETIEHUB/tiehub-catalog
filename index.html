@@ -1514,6 +1514,24 @@ body{background:var(--cream);color:var(--text);font-family:var(--f-body);min-hei
       <button class="close-x" onclick="togglePanel()">×</button>
     </div>
 
+    <div id="p-addsku" style="display:none;padding:0.6rem 1.1rem;background:#FBF7EC;border-bottom:1px solid var(--border);font-family:var(--f-ui)">
+      <div style="font-size:0.62rem;letter-spacing:0.1em;color:#8B6F1F;margin-bottom:4px">ADD BY SKU CODE</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="addsku-code" type="text" placeholder="e.g. TTH-SNT-484" autocomplete="off" onkeydown="if(event.key==='Enter')addBySkuGo_()" style="flex:1;min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:3px;font-size:16px;text-transform:uppercase">
+        <input id="addsku-qty" type="number" min="1" value="1" style="width:56px;padding:7px 4px;border:1px solid var(--border);border-radius:3px;font-size:16px;text-align:center">
+        <button onclick="addBySkuGo_()" style="background:var(--dark);color:var(--cream);border:none;padding:8px 12px;border-radius:3px;font-size:0.68rem;letter-spacing:0.08em;cursor:pointer">ADD</button>
+      </div>
+      <div id="addsku-msg" style="margin-top:5px;font-size:0.68rem;line-height:1.45"></div>
+      <div id="addsku-manual" style="display:none;margin-top:6px;padding:8px;background:#fff;border:1px dashed #C7A653;border-radius:3px">
+        <div style="font-size:0.66rem;color:var(--ink);margin-bottom:5px">Not in the catalog. Add it by hand (for a product we physically have but Uniware does not show yet):</div>
+        <div style="display:flex;gap:6px">
+          <select id="addsku-cat" style="flex:1;min-width:0;padding:7px 6px;border:1px solid var(--border);border-radius:3px;font-size:16px"></select>
+          <input id="addsku-mrp" type="number" min="1" placeholder="MRP" style="width:80px;padding:7px 6px;border:1px solid var(--border);border-radius:3px;font-size:16px">
+          <button onclick="addManualSkuGo_()" style="background:#8B6F1F;color:#fff;border:none;padding:8px 10px;border-radius:3px;font-size:0.66rem;cursor:pointer">ADD MANUALLY</button>
+        </div>
+      </div>
+    </div>
+
     <div class="p-items" id="p-items">
       <div class="empty-panel">
         <div class="ep-icon">◈</div>
@@ -4518,6 +4536,92 @@ function closeLightbox() {
 }
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLightbox(); });
 
+// ---- ADD BY SKU / MANUAL SKU (staff only) ----
+// A staff member types a SKU code. If it is in the catalog it is added with its real details.
+// If not (physical stock that Uniware does not show yet) she enters category and MRP by hand
+// and it is added as a "manual SKU": it is kept in this browser (localStorage), put back into the
+// product list after every reload, and flagged in the cart / PDF / Excel as "stock not checked".
+var MANUAL_SKU_KEY = 'tiehub_manual_skus_v1';
+function manualSkusLoad_() { try { return JSON.parse(localStorage.getItem(MANUAL_SKU_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function manualSkusSave_(m) { try { localStorage.setItem(MANUAL_SKU_KEY, JSON.stringify(m)); } catch (e) {} }
+function manualSkusInject_() {
+  var m = manualSkusLoad_();
+  Object.keys(m).forEach(function(k) {
+    if (PRODUCTS.some(function(x){ return x.sku === k; })) return;
+    PRODUCTS.push({sku: k, cat: m[k].cat, mrp: Number(m[k].mrp) || 0, stock: 99999, raw: 0, img: '', gst: 0, loc: null, manual: true});
+  });
+}
+function findProductBySku_(code) {
+  var c = String(code || '').trim().toUpperCase();
+  return PRODUCTS.find(function(x){ return String(x.sku).toUpperCase() === c; });
+}
+function addSkuMsg_(html, color) {
+  var el = document.getElementById('addsku-msg'); if (el) { el.style.color = color || 'var(--ink)'; el.innerHTML = html; }
+}
+function setupAddSkuBox_() {
+  var box = document.getElementById('p-addsku'); if (!box) return;
+  box.style.display = EMP_PROFILE ? 'block' : 'none';
+  if (!EMP_PROFILE) return;
+  var sel = document.getElementById('addsku-cat');
+  if (sel && !sel.options.length) {
+    var cats = {}; PRODUCTS.forEach(function(p){ if (p.cat) cats[p.cat] = 1; });
+    sel.innerHTML = '<option value="">Category...</option>' + Object.keys(cats).sort().map(function(c){ return '<option>' + c.replace(/</g, '&lt;') + '</option>'; }).join('');
+  }
+}
+function addBySkuGo_() {
+  var code = (document.getElementById('addsku-code').value || '').trim().toUpperCase();
+  var qty = Math.max(1, Math.floor(Number(document.getElementById('addsku-qty').value) || 1));
+  document.getElementById('addsku-manual').style.display = 'none';
+  if (!code) { addSkuMsg_('Type a SKU code first.', '#B03A2E'); return; }
+  var p = findProductBySku_(code);
+  if (p) {
+    cart[p.sku] = (cart[p.sku] || 0) + qty; sync();
+    addSkuMsg_('Added <b>' + p.sku + '</b> (' + p.cat + ', Rs ' + Number(p.mrp).toLocaleString('en-IN') + ') x ' + qty + '.', '#2D6A3E');
+    document.getElementById('addsku-code').value = ''; document.getElementById('addsku-qty').value = 1;
+    return;
+  }
+  addSkuMsg_('<b>' + code + '</b> is not in the catalog.', '#B03A2E');
+  setupAddSkuBox_();
+  document.getElementById('addsku-manual').style.display = 'block';
+  document.getElementById('addsku-mrp').focus();
+}
+function addManualSkuGo_() {
+  var code = (document.getElementById('addsku-code').value || '').trim().toUpperCase();
+  var qty = Math.max(1, Math.floor(Number(document.getElementById('addsku-qty').value) || 1));
+  var cat = document.getElementById('addsku-cat').value;
+  var mrp = Number(document.getElementById('addsku-mrp').value);
+  if (!code) { addSkuMsg_('Type a SKU code first.', '#B03A2E'); return; }
+  if (!cat) { addSkuMsg_('Choose the category.', '#B03A2E'); return; }
+  if (!(mrp > 0)) { addSkuMsg_('Enter the MRP.', '#B03A2E'); return; }
+  var m = manualSkusLoad_(); m[code] = {cat: cat, mrp: mrp}; manualSkusSave_(m);
+  manualSkusInject_();
+  cart[code] = (cart[code] || 0) + qty; sync();
+  addSkuMsg_('Added <b>' + code + '</b> by hand (' + cat + ', Rs ' + mrp.toLocaleString('en-IN') + ') x ' + qty + '. Stock is not checked for this one.', '#2D6A3E');
+  document.getElementById('addsku-manual').style.display = 'none';
+  document.getElementById('addsku-code').value = ''; document.getElementById('addsku-qty').value = 1; document.getElementById('addsku-mrp').value = '';
+}
+// Link support for staff: ...?addsku=TTH-SNT-484,TTH-SNT-529:2 adds those SKUs (qty after a colon, default 1)
+// once the staff member is signed in and the catalog has loaded, then opens the cart.
+function applyUrlAddSku_() {
+  if (!EMP_PROFILE || window._urlAddSkuDone) return;
+  var raw = new URLSearchParams(location.search).get('addsku');
+  if (!raw) return;
+  window._urlAddSkuDone = true;
+  var added = [], missing = [];
+  raw.split(',').forEach(function(part) {
+    var bits = part.split(':'), code = (bits[0] || '').trim().toUpperCase(), q = Math.max(1, Math.floor(Number(bits[1]) || 1));
+    if (!code) return;
+    var p = findProductBySku_(code);
+    if (p) { cart[p.sku] = Math.max(cart[p.sku] || 0, q); added.push(p.sku); } else missing.push(code);
+  });
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  sync();
+  var ov = document.getElementById('overlay');
+  if (ov && !ov.classList.contains('show')) togglePanel(); else { renderPanel(); setupAddSkuBox_(); }
+  if (missing.length) addSkuMsg_('Not in the catalog: <b>' + missing.join(', ') + '</b>. Type the code below to add it by hand.', '#B03A2E');
+  else if (added.length) addSkuMsg_('Added from the link: <b>' + added.join(', ') + '</b>.', '#2D6A3E');
+}
+
 // ---- CART ----
 function addItem(sku) { cart[sku]=1; sync(); }
 function changeQty(sku,d) {
@@ -4550,6 +4654,7 @@ function togglePanel() {
   } else {
     // Panel is being OPENED
     renderPanel();
+    setupAddSkuBox_();
     setupEmpCustomerTypeUI();
   }
 }
@@ -4718,6 +4823,7 @@ function cartPickInfo_(i, qty) {
   return {pick: pick, color: color};
 }
 function cartLocLineHTML_(p, qty) {
+  if (EMP_PROFILE && p.manual) return '<div style="margin-top:3px;font-size:0.68rem;color:#7A5C00;font-weight:600">Manual SKU - stock not checked</div>';
   if (!EMP_PROFILE || !p.loc) return '';
   var i = cartLocInfo_(p, qty), pi = cartPickInfo_(i, qty), pick = pi.pick, color = pi.color;
   return '<div style="margin-top:3px;font-size:0.68rem;line-height:1.45;color:var(--ink)">Warehouse <b>' + i.wh + '</b> &middot; Juhu <b>' + i.ju + '</b>'
@@ -4889,6 +4995,8 @@ async function buildCartPdf_(rows, imgs) {
         doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, hexRgb_(pi.color));
         var lines = doc.splitTextToSize(pi.pick, cols[8][1] - 3).slice(0, 3);
         doc.text(lines, xs[8] + 2, cy - (lines.length - 1) * 1.7);
+      } else if (p.manual) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(122, 92, 0); doc.text('Manual SKU - stock not checked', xs[8] + 2, cy);
       } else {
         doc.setTextColor(150, 150, 150); doc.text('-', xs[6] + cols[6][1] / 2, cy, {align: 'center'}); doc.text('-', xs[7] + cols[7][1] / 2, cy, {align: 'center'});
       }
@@ -4950,7 +5058,7 @@ function exportCartExcel() {
     var extra = [];
     if (withLoc) {
       var li = cartLocInfo_(p, qty);
-      extra = [li.wh, li.ju, li.kind === 'wh' ? 'Warehouse' : li.kind === 'ju' ? 'Juhu (last pieces)' : li.kind === 'both' ? (li.fromWh + ' warehouse + ' + li.fromJu + ' Juhu') : ('Short by ' + li.short)];
+      extra = p.manual ? ['', '', 'Manual SKU - stock not checked'] : [li.wh, li.ju, li.kind === 'wh' ? 'Warehouse' : li.kind === 'ju' ? 'Juhu (last pieces)' : li.kind === 'both' ? (li.fromWh + ' warehouse + ' + li.fromJu + ' Juhu') : ('Short by ' + li.short)];
     }
     rows.push([sku, p.cat, qty, p.mrp, total].concat(extra));
   });
@@ -8798,6 +8906,7 @@ function loadDataFromBackend() {
 
     // Apply products
     PRODUCTS = products;
+    manualSkusInject_();
     console.log('Loaded ' + PRODUCTS.length + ' products from sheet');
 
     // Auto-retry once if the load looks suspiciously small (< 50 items when
@@ -8887,9 +8996,11 @@ function refreshProductsForEmployee() {
     .then(function(products){
       if (!products || !products.length) return;
       PRODUCTS = products;
+      manualSkusInject_();
       rebuildCatsMeta();
       if (typeof buildFilterSidebar === 'function') buildFilterSidebar();
       if (typeof renderProducts === 'function') renderProducts();
+      applyUrlAddSku_();
     })
     .catch(function(){ /* non-critical — first load already has the rest of the catalog */ });
 }
