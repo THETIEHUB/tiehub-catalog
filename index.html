@@ -2375,7 +2375,7 @@ document.addEventListener('click', function(e){
   });
 });
 
-// ===== MARKED PDF -> CART (Rajul's desk only for now) =====
+// ===== MARKED PDF -> CART (all staff) =====
 // A customer is sent our Product List PDF, marks the pieces they want (circle, tick,
 // cross, highlighter, any colour, drawn with any markup tool) and sends it back. The
 // salesperson uploads it here. We read every page twice with pdf.js - once WITHOUT the
@@ -2387,7 +2387,7 @@ document.addEventListener('click', function(e){
 // Xodo, Drawboard, etc). A PDF that was flattened (marks baked into the page) or a photo has
 // no markup layer to compare against and cannot be read this way.
 function canUseMarkedPdf() {
-  return !!(EMP_PROFILE && /rajul/i.test(String(EMP_PROFILE.name || '')));   // Rajul's desk only for now
+  return !!EMP_PROFILE;   // every signed-in staff member (customers never see it)
 }
 function syncBulkMarkedBtn() {
   var w = document.getElementById('bulk-marked-wrap');
@@ -2575,7 +2575,7 @@ function onMarkedPdfPicked(event) {
   var file = event.target.files && event.target.files[0];
   event.target.value = '';
   if (!file) return;
-  if (!canUseMarkedPdf()) { alert('This feature is only switched on for Rajul right now.'); return; }
+  if (!canUseMarkedPdf()) { alert('This feature is for staff only.'); return; }
   if (!PRODUCTS.length) { alert('The product list is still loading. Please try again in a few seconds.'); return; }
   if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
     alert('Please upload the PDF the customer marked.\n\nA photo or screenshot cannot be read automatically - the markup has to be saved inside a PDF.');
