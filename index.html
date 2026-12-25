@@ -2081,7 +2081,7 @@ function analyzeColorsForCategory(products, done) {
 function openBulkImport() {
   // Show a small choice modal: Upload existing file OR Download template
   var existing = document.getElementById('bulk-choice');
-  if (existing) { existing.style.display = 'flex'; return; }
+  if (existing) { existing.style.display = 'flex'; syncBulkMarkedBtn(); return; }
   var modal = document.createElement('div');
   modal.id = 'bulk-choice';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(26,22,16,0.85);z-index:550;display:flex;align-items:center;justify-content:center;padding:1rem';
@@ -2097,9 +2097,14 @@ function openBulkImport() {
     + '<div style="font-family:var(--f-body);font-size:0.85rem;color:var(--muted);font-style:italic;text-align:center;margin:0.7rem 0">— or —</div>'
     + '<button onclick="document.getElementById(\'bulk-choice\').style.display=\'none\';document.getElementById(\'bulk-input\').click();" style="display:block;width:100%;background:var(--dark);border:none;color:var(--cream);padding:0.85rem 1rem;font-family:var(--f-ui);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;font-weight:500">⬆ Upload My Excel File</button>'
     + '<div style="font-family:var(--f-ui);font-size:0.62rem;color:var(--muted2);margin-top:1rem;text-align:center;letter-spacing:0.05em;line-height:1.6">Format needed: SKU column + Quantity column<br>Accepted: .xlsx, .xls, .csv</div>'
+    + '<div id="bulk-marked-wrap" style="display:none;margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--border)">'
+    + '<button onclick="document.getElementById(\'bulk-choice\').style.display=\'none\';document.getElementById(\'bulk-marked-input\').click();" style="display:block;width:100%;background:var(--gold);border:none;color:#fff;padding:0.85rem 1rem;font-family:var(--f-ui);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;font-weight:500">&#128397; Upload customer&rsquo;s marked PDF</button>'
+    + '<div style="font-family:var(--f-ui);font-size:0.62rem;color:var(--muted2);margin-top:0.6rem;text-align:center;letter-spacing:0.04em;line-height:1.6">The Product List PDF we sent, with the pieces the customer circled or ticked. We read the marks and you review them before they go in the cart.</div>'
+    + '</div>'
     + '</div>'
     + '</div>';
   document.body.appendChild(modal);
+  syncBulkMarkedBtn();
 }
 
 // ===== GIFT SET BUILDER =====
@@ -2333,6 +2338,303 @@ document.addEventListener('click', function(e){
     if (!r.parentElement.contains(e.target)) r.style.display = 'none';
   });
 });
+
+// ===== MARKED PDF -> CART (Rajul's desk only for now) =====
+// A customer is sent our Product List PDF, marks the pieces they want (circle, tick,
+// cross, highlighter, any colour, drawn with any markup tool) and sends it back. The
+// salesperson uploads it here. We read every page twice with pdf.js - once WITHOUT the
+// markup layer and once WITH it - and the pixels that differ are exactly the customer's
+// marks. The SKU labels printed on the page (text layer) tell us where each product card
+// is, so every mark is matched to the card it sits on. A review screen then shows what the
+// customer drew on each card before anything goes into the cart.
+// Works on PDFs where the marks are annotations (iPad/iPhone Markup, Preview, Acrobat,
+// Xodo, Drawboard, etc). A PDF that was flattened (marks baked into the page) or a photo has
+// no markup layer to compare against and cannot be read this way.
+function canUseMarkedPdf() {
+  return !!(EMP_PROFILE && /rajul/i.test(String(EMP_PROFILE.name || '')));
+}
+function syncBulkMarkedBtn() {
+  var w = document.getElementById('bulk-marked-wrap');
+  if (w) w.style.display = canUseMarkedPdf() ? 'block' : 'none';
+}
+
+function mkCanvas_(w, h) {
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d', {willReadFrequently: true});
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+  return c;
+}
+
+// Group the page's text items into labels (letter-spaced SKU text arrives in several
+// pieces; the gap to the next card's label is much wider than the gap inside one label).
+function pageLabels_(items) {
+  items.sort(function(a, b){ return (Math.abs(a.y - b.y) > 2) ? a.y - b.y : a.x - b.x; });
+  var rows = [];
+  items.forEach(function(it) {
+    var r = rows.length ? rows[rows.length - 1] : null;
+    if (r && Math.abs(r.y - it.y) <= 2) { r.items.push(it); } else { rows.push({y: it.y, items: [it]}); }
+  });
+  var labels = [];
+  rows.forEach(function(r) {
+    r.items.sort(function(a, b){ return a.x - b.x; });
+    var cur = null;
+    r.items.forEach(function(it) {
+      if (cur && it.x - cur.x1 <= 10) {
+        cur.s += it.s; cur.x1 = Math.max(cur.x1, it.x + it.w); cur.h = Math.max(cur.h, it.h);
+      } else {
+        if (cur) labels.push(cur);
+        cur = {s: it.s, x0: it.x, x1: it.x + it.w, y: r.y, h: it.h};
+      }
+    });
+    if (cur) labels.push(cur);
+  });
+  return labels;
+}
+
+function clusterVals_(vals, tol) {
+  var v = vals.slice().sort(function(a, b){ return a - b; }), out = [];
+  v.forEach(function(x){ if (!out.length || x - out[out.length - 1] > tol) out.push(x); });
+  return out;
+}
+function minGap_(arr, minPx) {
+  var g = Infinity;
+  for (var i = 1; i < arr.length; i++) { var d = arr[i] - arr[i - 1]; if (d >= minPx && d < g) g = d; }
+  return g === Infinity ? 0 : g;
+}
+
+async function readMarkedPdf_(buf, onProgress) {
+  await ensurePdfJsLoadedForUpload_();
+  var AM = window.pdfjsLib.AnnotationMode || {};
+  var AM_OFF = (AM.DISABLE !== undefined) ? AM.DISABLE : 0, AM_ON = (AM.ENABLE !== undefined) ? AM.ENABLE : 1;
+  var pdf = await window.pdfjsLib.getDocument({data: buf}).promise;
+  var SCALE = 1.0;
+  var byCard = {};       // sku -> detection
+  var unknown = {};      // label text not in catalog -> {page}
+  var pagesWithMarks = 0, pagesWithAnnots = 0;
+
+  var skuMap = {};
+  PRODUCTS.forEach(function(p){ skuMap[String(p.sku).toUpperCase()] = p; });
+
+  for (var n = 1; n <= pdf.numPages; n++) {
+    onProgress(n, pdf.numPages);
+    var page = await pdf.getPage(n);
+    var annots = await page.getAnnotations();
+    var drawn = annots.filter(function(a){ return a.subtype !== 'Link' && a.subtype !== 'Widget' && a.subtype !== 'Popup'; });
+    if (!drawn.length) { page.cleanup(); continue; }
+    pagesWithAnnots++;
+
+    var vp = page.getViewport({scale: SCALE});
+    var W = Math.ceil(vp.width), H = Math.ceil(vp.height);
+    var cA = mkCanvas_(W, H), cB = mkCanvas_(W, H);
+    await page.render({canvasContext: cA.getContext('2d'), viewport: vp, annotationMode: AM_OFF}).promise;
+    await page.render({canvasContext: cB.getContext('2d'), viewport: vp, annotationMode: AM_ON}).promise;
+    var a = cA.getContext('2d').getImageData(0, 0, W, H).data;
+    var b = cB.getContext('2d').getImageData(0, 0, W, H).data;
+    var mask = new Uint8Array(W * H), cnt = 0;
+    for (var i = 0, j = 0; i < mask.length; i++, j += 4) {
+      var d = Math.abs(a[j] - b[j]) + Math.abs(a[j + 1] - b[j + 1]) + Math.abs(a[j + 2] - b[j + 2]);
+      if (d > 45) { mask[i] = 1; cnt++; }
+    }
+    cA.width = 1; // free memory
+    if (cnt < 60) { page.cleanup(); continue; }
+
+    // ---- where are the product cards? (from the printed SKU labels) ----
+    var tc = await page.getTextContent();
+    var items = [];
+    tc.items.forEach(function(it) {
+      if (!it.str || !String(it.str).trim()) return;
+      var t = window.pdfjsLib.Util.transform(vp.transform, it.transform);
+      items.push({s: String(it.str).replace(/\s+/g, ''), x: t[4], y: t[5], w: (it.width || 0) * SCALE, h: Math.hypot(t[2], t[3]) || 8});
+    });
+    var labels = pageLabels_(items).map(function(l) {
+      var up = l.s.toUpperCase();
+      var known = skuMap[up];
+      var looksLikeSku = /^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(up) && /[0-9]/.test(up) && up.length >= 6;
+      return (known || looksLikeSku) ? {sku: up, product: known || null, x0: l.x0, y: l.y, h: l.h} : null;
+    }).filter(Boolean);
+    if (!labels.length) { page.cleanup(); continue; }
+
+    var cols = clusterVals_(labels.map(function(l){ return l.x0; }), 6);
+    var rowsY = clusterVals_(labels.map(function(l){ return l.y; }), 6);
+    var pitchX = minGap_(cols, 60) || 136.7 * SCALE;
+    var pitchY = minGap_(rowsY, 60) || 189 * SCALE;
+    var cards = labels.map(function(l) {
+      var x0 = l.x0 - 0.06 * pitchX, y0 = l.y - 0.582 * pitchY;
+      return {sku: l.sku, product: l.product, x0: x0, y0: y0, x1: x0 + 0.945 * pitchX, y1: y0 + 0.96 * pitchY, px: 0, bestShare: 0};
+    });
+
+    // ---- connected components of the mark mask ----
+    var seen = new Uint8Array(W * H);
+    for (var s = 0; s < mask.length; s++) {
+      if (!mask[s] || seen[s]) continue;
+      var stack = [s], pix = []; seen[s] = 1;
+      while (stack.length) {
+        var p = stack.pop(); pix.push(p);
+        var py = (p / W) | 0, pxx = p - py * W;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          var nx = pxx + dx, ny = py + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          var q = ny * W + nx;
+          if (mask[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+        }
+      }
+      if (pix.length < 25) continue;
+      // pixels of this stroke per card
+      var per = new Array(cards.length).fill(0), inCards = 0;
+      for (var k = 0; k < pix.length; k++) {
+        var yy = (pix[k] / W) | 0, xx = pix[k] - yy * W;
+        for (var c = 0; c < cards.length; c++) {
+          var cd = cards[c];
+          if (xx >= cd.x0 && xx <= cd.x1 && yy >= cd.y0 && yy <= cd.y1) { per[c]++; inCards++; break; }
+        }
+      }
+      if (inCards < pix.length * 0.3) continue;   // a scribble in the margin / header
+      var best = 0;
+      for (var c2 = 1; c2 < cards.length; c2++) if (per[c2] > per[best]) best = c2;
+      for (var c3 = 0; c3 < cards.length; c3++) {
+        var share = per[c3] / inCards;
+        if (c3 === best || share >= 0.30) {
+          cards[c3].px += per[c3];
+          if (share > cards[c3].bestShare) cards[c3].bestShare = share;
+        }
+      }
+    }
+
+    var any = false;
+    cards.forEach(function(cd) {
+      if (cd.px < 120) return;
+      any = true;
+      if (!cd.product) { if (!unknown[cd.sku]) unknown[cd.sku] = {page: n}; return; }
+      if (byCard[cd.sku]) return;
+      var cw = Math.max(10, Math.round(cd.x1 - cd.x0)), ch = Math.max(10, Math.round(cd.y1 - cd.y0));
+      var crop = document.createElement('canvas'); crop.width = 84; crop.height = Math.round(84 * ch / cw);
+      crop.getContext('2d').drawImage(cB, Math.max(0, cd.x0), Math.max(0, cd.y0), cw, ch, 0, 0, crop.width, crop.height);
+      byCard[cd.sku] = {sku: cd.sku, product: cd.product, page: n, share: cd.bestShare, crop: crop.toDataURL('image/jpeg', 0.6)};
+    });
+    if (any) pagesWithMarks++;
+    page.cleanup();
+  }
+  return {
+    found: Object.keys(byCard).map(function(k){ return byCard[k]; }),
+    unknown: Object.keys(unknown).map(function(k){ return {sku: k, page: unknown[k].page}; }),
+    pages: pdf.numPages, pagesWithAnnots: pagesWithAnnots, pagesWithMarks: pagesWithMarks
+  };
+}
+
+function markedBusy_(msg) {
+  var el = document.getElementById('marked-busy');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'marked-busy';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(26,22,16,0.7);z-index:570;display:flex;align-items:center;justify-content:center';
+    el.innerHTML = '<div id="marked-busy-msg" style="background:#fff;padding:1.5rem 2rem;border-top:3px solid var(--gold);font-family:var(--f-ui);font-size:0.8rem;color:var(--ink);text-align:center;max-width:90vw"></div>';
+    document.body.appendChild(el);
+  }
+  document.getElementById('marked-busy-msg').textContent = msg;
+  el.style.display = 'flex';
+}
+function markedBusyDone_() { var el = document.getElementById('marked-busy'); if (el) el.style.display = 'none'; }
+
+function onMarkedPdfPicked(event) {
+  var file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  if (!canUseMarkedPdf()) { alert('This feature is only switched on for Rajul right now.'); return; }
+  if (!PRODUCTS.length) { alert('The product list is still loading. Please try again in a few seconds.'); return; }
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+    alert('Please upload the PDF the customer marked.\n\nA photo or screenshot cannot be read automatically - the markup has to be saved inside a PDF.');
+    return;
+  }
+  markedBusy_('Reading the marked PDF...');
+  file.arrayBuffer().then(function(buf) {
+    return readMarkedPdf_(buf, function(n, total) { markedBusy_('Reading page ' + n + ' of ' + total + '...'); });
+  }).then(function(res) {
+    markedBusyDone_();
+    showMarkedReview_(res, file.name);
+  }).catch(function(err) {
+    markedBusyDone_();
+    alert('Could not read this PDF: ' + (err && err.message ? err.message : err));
+  });
+}
+
+function showMarkedReview_(res, fileName) {
+  var old = document.getElementById('marked-review'); if (old) old.remove();
+  var modal = document.createElement('div');
+  modal.id = 'marked-review';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(26,22,16,0.85);z-index:560;display:flex;align-items:center;justify-content:center;padding:0.8rem';
+  var rows = res.found.slice().sort(function(a, b){ return a.page - b.page; });
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); };
+  var body;
+  if (!rows.length) {
+    var why = !res.pagesWithAnnots
+      ? 'This PDF has no markup layer, so there is nothing to compare against. It was probably saved/flattened (or it is a photo). Ask the customer to mark the PDF with a markup tool and send it back as a PDF, or add the products from the catalog by hand.'
+      : 'Markup was found on ' + res.pagesWithAnnots + ' page(s), but none of it sits on a product card of our Product List PDF.';
+    body = '<div style="padding:1.6rem 1.8rem;font-family:var(--f-body);font-size:0.95rem;line-height:1.6;color:var(--ink)"><strong>No marked products found.</strong><br>' + why + '</div>';
+  } else {
+    body = '<div style="padding:0.7rem 1.2rem;font-family:var(--f-ui);font-size:0.68rem;color:var(--muted);border-bottom:1px solid var(--border);line-height:1.5">'
+      + '<strong style="color:var(--dark)">' + rows.length + ' marked product(s)</strong> found on ' + res.pagesWithMarks + ' of ' + res.pages + ' page(s) in &ldquo;' + esc(fileName) + '&rdquo;. '
+      + 'The small picture is what the customer drew on that card. Untick anything that is wrong, set the quantity, then add to cart.'
+      + '<div style="margin-top:0.5rem;display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap"><label>Quantity for all ticked: <input id="mk-allqty" type="number" min="1" value="1" style="width:64px;padding:0.25rem;border:1px solid var(--border2);font-family:var(--f-ui)"></label>'
+      + '<button type="button" onclick="markedApplyQty_()" style="background:var(--cream2);border:1px solid var(--border2);padding:0.3rem 0.7rem;font-family:var(--f-ui);font-size:0.62rem;cursor:pointer">Apply</button></div></div>'
+      + '<div id="mk-rows" style="overflow-y:auto;flex:1;padding:0.3rem 0">'
+      + rows.map(function(r, i) {
+          var p = r.product, avail = totalAvail(p);
+          var weak = r.share < 0.5;
+          return '<div style="display:flex;gap:0.8rem;align-items:center;padding:0.55rem 1.2rem;border-bottom:1px solid var(--border)">'
+            + '<input type="checkbox" class="mk-chk" data-i="' + i + '" ' + (avail > 0 ? 'checked' : 'disabled') + ' style="width:18px;height:18px;flex:none">'
+            + '<img src="' + r.crop + '" alt="" style="width:62px;flex:none;border:1px solid var(--border2)">'
+            + '<div style="flex:1;min-width:0;font-family:var(--f-ui)">'
+            + '<div style="font-size:0.74rem;font-weight:600;color:var(--dark);letter-spacing:0.04em">' + esc(r.sku) + '</div>'
+            + '<div style="font-size:0.64rem;color:var(--muted)">' + esc(p.cat || '') + ' &middot; Rs ' + Number(p.mrp || 0).toLocaleString('en-IN') + ' &middot; page ' + r.page + '</div>'
+            + '<div style="font-size:0.62rem;color:' + (avail > 0 ? 'var(--muted2)' : '#B03A2E') + '">' + (avail > 0 ? avail + ' in stock' : 'Out of stock') + (weak ? ' &middot; <span style="color:#B7791F">please check this one</span>' : '') + '</div>'
+            + '</div>'
+            + '<input type="number" min="1" max="' + Math.max(avail, 1) + '" value="1" class="mk-qty" data-i="' + i + '" ' + (avail > 0 ? '' : 'disabled') + ' style="width:62px;padding:0.35rem;border:1px solid var(--border2);font-family:var(--f-ui);flex:none">'
+            + '</div>';
+        }).join('')
+      + '</div>'
+      + (res.unknown.length ? '<div style="padding:0.6rem 1.2rem;font-family:var(--f-ui);font-size:0.62rem;color:#B03A2E;border-top:1px solid var(--border)">Marked but not found in the catalog: ' + res.unknown.map(function(u){ return esc(u.sku) + ' (p.' + u.page + ')'; }).join(', ') + '</div>' : '');
+  }
+  modal.innerHTML = '<div style="background:var(--cream);max-width:640px;width:100%;max-height:94vh;display:flex;flex-direction:column;border-top:3px solid var(--gold)">'
+    + '<div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">'
+    + '<div style="font-family:var(--f-display);font-size:1.3rem;font-weight:500;color:var(--dark)">Customer&rsquo;s <em style="color:var(--gold);font-weight:400">marked selection</em></div>'
+    + '<button type="button" onclick="document.getElementById(\'marked-review\').remove()" style="background:none;border:1px solid var(--border2);color:var(--muted);width:30px;height:30px;cursor:pointer;font-size:1.1rem">&times;</button></div>'
+    + body
+    + '<div style="padding:0.8rem 1.2rem;border-top:1px solid var(--border);display:flex;gap:0.6rem;justify-content:flex-end">'
+    + '<button type="button" onclick="document.getElementById(\'marked-review\').remove()" style="background:none;border:1px solid var(--border2);color:var(--muted);padding:0.7rem 1.1rem;font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer">Cancel</button>'
+    + (rows.length ? '<button type="button" onclick="markedAddToCart_()" style="background:var(--dark);color:var(--cream);border:none;padding:0.7rem 1.3rem;font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;font-weight:500">Add ticked to cart</button>' : '')
+    + '</div></div>';
+  document.body.appendChild(modal);
+  window._markedRows = rows;
+}
+
+function markedApplyQty_() {
+  var v = Math.max(1, parseInt(document.getElementById('mk-allqty').value, 10) || 1);
+  document.querySelectorAll('#marked-review .mk-qty:not([disabled])').forEach(function(inp) {
+    var max = parseInt(inp.max, 10) || v;
+    inp.value = Math.min(v, max);
+  });
+}
+
+function markedAddToCart_() {
+  var rows = window._markedRows || [], added = 0, pcs = 0, capped = [];
+  document.querySelectorAll('#marked-review .mk-chk').forEach(function(chk) {
+    if (!chk.checked) return;
+    var i = parseInt(chk.getAttribute('data-i'), 10), r = rows[i]; if (!r) return;
+    var qtyEl = document.querySelector('#marked-review .mk-qty[data-i="' + i + '"]');
+    var qty = Math.max(1, parseInt(qtyEl && qtyEl.value, 10) || 1);
+    var max = totalAvail(r.product);
+    if (max <= 0) return;
+    if (qty > max) { qty = max; capped.push(r.sku); }
+    cart[r.product.sku] = (cart[r.product.sku] || 0) + qty;
+    added++; pcs += qty;
+  });
+  if (!added) { alert('Nothing is ticked.'); return; }
+  sync();
+  var m = document.getElementById('marked-review'); if (m) m.remove();
+  var bc = document.getElementById('bulk-choice'); if (bc) bc.style.display = 'none';
+  togglePanel();
+  if (capped.length) alert(added + ' product(s), ' + pcs + ' pcs added to the cart.\n\nQuantity was reduced to the available stock for: ' + capped.join(', '));
+}
 
 function onBulkFilePicked(event) {
   var file = event.target.files && event.target.files[0];
@@ -8420,6 +8722,7 @@ buildAccDropdown();
 </div>
 
 <input type="file" id="bulk-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="onBulkFilePicked(event)">
+<input type="file" id="bulk-marked-input" accept="application/pdf,.pdf" style="display:none" onchange="onMarkedPdfPicked(event)">
 
 <!-- ===== ORDER CONFIRMATION MODAL ===== -->
 <div class="confirm-over" id="confirm-over">
