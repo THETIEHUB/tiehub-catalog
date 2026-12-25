@@ -421,6 +421,14 @@ body{background:var(--cream);color:var(--text);font-family:var(--f-body);min-hei
 .lb-close{position:fixed;top:1rem;right:1.5rem;color:var(--gold);font-size:2.2rem;cursor:pointer;line-height:1;font-family:serif;z-index:10000;transition:transform 0.2s}
 .lb-close:hover{transform:scale(1.2)}
 .lb-sku{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:rgba(28,26,21,0.85);color:var(--gold2);font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;padding:0.4rem 1.2rem;border:1px solid var(--gold)}
+.img-lightbox img{cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-drag:none;transform-origin:center center;transition:transform .12s ease}
+.img-lightbox img.dragging{transition:none;cursor:grabbing}
+.lb-tools{position:fixed;top:1rem;left:1rem;display:flex;gap:6px;z-index:10000}
+.lb-tools button{background:rgba(28,26,21,0.88);color:var(--gold2);border:1px solid var(--gold);min-width:42px;height:42px;font-size:1.35rem;line-height:1;cursor:pointer;font-family:var(--f-ui)}
+.lb-tools button.wide{padding:0 0.9rem;font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase}
+.lb-hint{position:fixed;bottom:3.4rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.6);font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.08em;white-space:nowrap}
+.oi-img{cursor:zoom-in;position:relative}
+.oi-img.has-img::after{content:'\1F50D';position:absolute;right:1px;bottom:0;font-size:0.6rem;background:rgba(255,255,255,0.8);line-height:1;padding:1px 2px}
 .pcard-img{cursor:zoom-in}
 .pcard-img img{cursor:zoom-in}
 
@@ -4409,8 +4417,68 @@ function sendWhatsAppPDF(waUrl) {
 }
 
 // ---- IMAGE LIGHTBOX ----
+var _lb = {s: 1, x: 0, y: 0, init: false, drag: null, pinch: null, moved: false};
+function lbApply_() {
+  var im = document.getElementById('lb-img');
+  im.style.transform = 'translate(' + _lb.x + 'px,' + _lb.y + 'px) scale(' + _lb.s + ')';
+  im.style.cursor = _lb.s > 1 ? 'grab' : 'zoom-in';
+}
+function lbSetScale_(v) {
+  _lb.s = Math.max(1, Math.min(8, v));
+  if (_lb.s === 1) { _lb.x = 0; _lb.y = 0; }
+  lbApply_();
+}
+function lbZoom(ev, f) {
+  if (ev) ev.stopPropagation();
+  if (f === 0) { _lb.s = 1; _lb.x = 0; _lb.y = 0; lbApply_(); } else { lbSetScale_(_lb.s * f); }
+}
+function lbBackdrop(ev) { if (ev.target && ev.target.id === 'img-lightbox') closeLightbox(); }
+function lbInit_() {
+  if (_lb.init) return; _lb.init = true;
+  var box = document.getElementById('img-lightbox'), im = document.getElementById('lb-img');
+  box.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    lbSetScale_(_lb.s * Math.pow(1.0018, -e.deltaY));
+  }, {passive: false});
+  im.addEventListener('dblclick', function(e) { e.stopPropagation(); lbSetScale_(_lb.s > 1 ? 1 : 2.5); });
+  im.addEventListener('mousedown', function(e) {
+    if (_lb.s <= 1) return;
+    e.preventDefault(); _lb.drag = {x: e.clientX - _lb.x, y: e.clientY - _lb.y}; im.classList.add('dragging');
+  });
+  window.addEventListener('mousemove', function(e) {
+    if (!_lb.drag) return;
+    _lb.x = e.clientX - _lb.drag.x; _lb.y = e.clientY - _lb.drag.y; lbApply_();
+  });
+  window.addEventListener('mouseup', function() { _lb.drag = null; im.classList.remove('dragging'); });
+  function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  var lastTap = 0;
+  im.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 2) { _lb.pinch = {d: dist(e.touches), s: _lb.s}; _lb.drag = null; }
+    else if (e.touches.length === 1) {
+      var now = Date.now();
+      if (now - lastTap < 300) { lbSetScale_(_lb.s > 1 ? 1 : 2.5); lastTap = 0; return; }
+      lastTap = now;
+      _lb.drag = {x: e.touches[0].clientX - _lb.x, y: e.touches[0].clientY - _lb.y};
+    }
+  }, {passive: true});
+  im.addEventListener('touchmove', function(e) {
+    if (e.touches.length === 2 && _lb.pinch) { e.preventDefault(); lbSetScale_(_lb.pinch.s * dist(e.touches) / _lb.pinch.d); }
+    else if (e.touches.length === 1 && _lb.drag && _lb.s > 1) { e.preventDefault(); _lb.x = e.touches[0].clientX - _lb.drag.x; _lb.y = e.touches[0].clientY - _lb.drag.y; lbApply_(); }
+  }, {passive: false});
+  im.addEventListener('touchend', function(e) { if (e.touches.length < 2) _lb.pinch = null; if (!e.touches.length) _lb.drag = null; });
+  document.addEventListener('keydown', function(e) {
+    if (!box.classList.contains('show')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === '+' || e.key === '=') lbZoom(null, 1.5);
+    else if (e.key === '-') lbZoom(null, 1 / 1.5);
+    else if (e.key === '0') lbZoom(null, 0);
+  });
+}
 function openLightbox(img, sku) {
+  lbInit_();
+  _lb.s = 1; _lb.x = 0; _lb.y = 0; _lb.drag = null; _lb.pinch = null;
   document.getElementById('lb-img').src = img;
+  lbApply_();
   document.getElementById('lb-sku').textContent = sku;
   document.getElementById('img-lightbox').classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -4612,13 +4680,17 @@ function cartLocInfo_(p, qty) {
   var kind = (wh >= qty) ? 'wh' : (wh === 0 && ju > 0 && ju >= qty) ? 'ju' : (fromWh + fromJu >= qty) ? 'both' : 'short';
   return {wh: wh, ju: ju, fromWh: fromWh, fromJu: fromJu, short: qty - fromWh - fromJu, kind: kind};
 }
-function cartLocLineHTML_(p, qty) {
-  if (!EMP_PROFILE || !p.loc) return '';
-  var i = cartLocInfo_(p, qty), pick, color;
+function cartPickInfo_(i, qty) {
+  var pick, color;
   if (i.kind === 'wh') { pick = 'Pick ' + qty + ' from warehouse'; color = '#2D6A3E'; }
   else if (i.kind === 'ju') { pick = 'Only at Juhu - last ' + i.ju + ' pc' + (i.ju === 1 ? '' : 's') + ', pick ' + qty + ' from Juhu'; color = '#B7791F'; }
   else if (i.kind === 'both') { pick = 'Pick ' + i.fromWh + ' warehouse + ' + i.fromJu + ' Juhu'; color = '#B7791F'; }
   else { pick = (i.fromWh + i.fromJu) === 0 ? 'Not in warehouse or Juhu' : ('Only ' + (i.fromWh + i.fromJu) + ' in these two places - short by ' + i.short); color = '#B03A2E'; }
+  return {pick: pick, color: color};
+}
+function cartLocLineHTML_(p, qty) {
+  if (!EMP_PROFILE || !p.loc) return '';
+  var i = cartLocInfo_(p, qty), pi = cartPickInfo_(i, qty), pick = pi.pick, color = pi.color;
   return '<div style="margin-top:3px;font-size:0.68rem;line-height:1.45;color:var(--ink)">Warehouse <b>' + i.wh + '</b> &middot; Juhu <b>' + i.ju + '</b>'
     + '<div style="color:' + color + ';font-weight:600">' + pick + '</div></div>';
 }
@@ -4651,6 +4723,7 @@ function renderPanel() {
   let html = '<div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.8rem;background:#FAF3E0;border-bottom:1px solid var(--border);font-size:0.7rem;color:var(--muted);letter-spacing:0.08em">';
   html += '<span>' + keys.length + ' SKUs in cart</span>';
   html += '<div style="display:flex;gap:0.5rem">';
+  html += '<button onclick="exportCartPDF()" style="background:none;border:1px solid var(--gold);color:var(--gold);padding:0.25rem 0.6rem;font-size:0.65rem;letter-spacing:0.08em;cursor:pointer;border-radius:2px">⬇ PDF</button>';
   html += '<button onclick="exportCartExcel()" style="background:none;border:1px solid var(--gold);color:var(--gold);padding:0.25rem 0.6rem;font-size:0.65rem;letter-spacing:0.08em;cursor:pointer;border-radius:2px">⬇ EXCEL</button>';
   html += '<button onclick="if(confirm(\'Clear all items from cart?\'))clearCart()" style="background:none;border:1px solid var(--red);color:var(--red);padding:0.25rem 0.6rem;font-size:0.65rem;letter-spacing:0.08em;cursor:pointer;border-radius:2px">CLEAR CART</button>';
   html += '</div>';
@@ -4660,8 +4733,9 @@ function renderPanel() {
     const p=PRODUCTS.find(x=>x.sku===sku); if(!p) return '';
     const qty=cart[sku]; totalQty+=qty; totalAmt+=p.mrp*qty;
     const imgHTML = p.img ? `<img src="${p.img}" alt="${sku}" loading="lazy">` : '';
+    const zoomAttr = p.img ? ` onclick="openLightbox('${p.img.replace(/'/g, "\\'")}','${String(sku).replace(/'/g, "\\'")}')" title="Tap to enlarge"` : '';
     return `<div class="oi">
-      <div class="oi-img">${imgHTML}</div>
+      <div class="oi-img${p.img ? ' has-img' : ''}"${zoomAttr}>${imgHTML}</div>
       <div class="oi-info">
         <div class="oi-sku">${sku}</div>
         <div class="oi-name">${p.cat}</div>
@@ -4678,6 +4752,93 @@ function renderPanel() {
   document.getElementById('s-qty').textContent = totalQty + ' pcs';
   document.getElementById('s-skus').textContent = keys.length + ' SKUs';
   document.getElementById('s-total').textContent = 'Rs ' + totalAmt.toLocaleString('en-IN');
+}
+
+// ===== CART AS PDF: the same details as the cart (picture, SKU, category, qty, price, total,
+// and for staff the warehouse / Juhu stock and where to pick from) =====
+function cartImgToData_(url) {
+  return new Promise(function(resolve) {
+    if (!url) { resolve(''); return; }
+    var img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      try {
+        var max = 220, w = img.naturalWidth || max, h = img.naturalHeight || max, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      } catch (e) { resolve(url); }
+    };
+    img.onerror = function() { resolve(url); };
+    img.src = url;
+  });
+}
+function buildCartPdfHtml_(rows, imgs, autoPrint) {
+  var staff = !!EMP_PROFILE;
+  var esc = function(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); };
+  var money = function(n) { return 'Rs ' + Number(n || 0).toLocaleString('en-IN'); };
+  var totalQty = 0, totalAmt = 0;
+  var body = rows.map(function(r, idx) {
+    var p = r.p, q = r.qty; totalQty += q; totalAmt += p.mrp * q;
+    var im = imgs[idx]
+      ? '<img src="' + imgs[idx] + '" style="width:74px;height:74px;object-fit:contain;display:block">'
+      : '<div style="width:74px;height:74px;background:#F5F0E8;border:1px solid #DDD;font-size:8px;color:#AAA;display:flex;align-items:center;justify-content:center">No image</div>';
+    var loc = '';
+    if (staff) {
+      if (p.loc) {
+        var li = cartLocInfo_(p, q), pi = cartPickInfo_(li, q);
+        loc = '<td class="c">' + li.wh + '</td><td class="c">' + li.ju + '</td><td style="color:' + pi.color + ';font-weight:600">' + esc(pi.pick) + '</td>';
+      } else { loc = '<td class="c">-</td><td class="c">-</td><td>-</td>'; }
+    }
+    return '<tr><td style="width:84px">' + im + '</td>'
+      + '<td><b style="font-family:monospace;color:#8B6F1F">' + esc(r.sku) + '</b></td>'
+      + '<td>' + esc(p.cat) + '</td>'
+      + '<td class="c"><b>' + q + '</b></td>'
+      + '<td class="r">' + money(p.mrp) + '</td>'
+      + '<td class="r"><b>' + money(p.mrp * q) + '</b></td>' + loc + '</tr>';
+  }).join('');
+  var shop = (document.getElementById('f-shop') || {}).value || '';
+  var today = new Date().toLocaleDateString('en-IN', {day: '2-digit', month: 'long', year: 'numeric'});
+  var colspanFoot = 3;
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>The Tie Hub - Order list</title><style>'
+    + '@page{size:A4 ' + (staff ? 'landscape' : 'portrait') + ';margin:10mm}'
+    + 'body{margin:0;padding:6mm 4mm;font-family:Arial,Helvetica,sans-serif;color:#1A1612;font-size:10pt}'
+    + '.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #C7A653;padding-bottom:8px;margin-bottom:10px}'
+    + '.hd h1{font-family:Georgia,serif;font-size:19pt;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin:0}'
+    + '.hd .m{font-size:8.5pt;color:#555;text-align:right;line-height:1.6}'
+    + 'table{width:100%;border-collapse:collapse}'
+    + 'thead{display:table-header-group}'
+    + 'th{background:#F6F1E7;text-align:left;font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;padding:6px;border-bottom:1px solid #C7A653}'
+    + 'td{padding:5px 6px;border-bottom:1px solid #EEE;vertical-align:middle;font-size:9.5pt}'
+    + 'tr{page-break-inside:avoid}'
+    + '.c{text-align:center}.r{text-align:right}'
+    + '.tot td{border-top:2px solid #1A1612;font-weight:700;background:#FAF6EF}'
+    + '.note{margin-top:10px;font-size:8pt;color:#777}'
+    + '</style></head><body>'
+    + '<div class="hd"><div><h1>The Tie Hub</h1><div style="font-size:8.5pt;color:#555">by Big Five Inc. &middot; B2B Wholesale &middot; Order list</div></div>'
+    + '<div class="m">Date: ' + today + (shop ? '<br>Customer: ' + esc(shop) : '') + '<br>' + rows.length + ' SKUs &middot; ' + totalQty + ' pcs</div></div>'
+    + '<table><thead><tr><th>Picture</th><th>SKU</th><th>Category</th><th class="c">Qty</th><th class="r">Price</th><th class="r">Total</th>'
+    + (staff ? '<th class="c">Warehouse</th><th class="c">Juhu</th><th>Pick from</th>' : '') + '</tr></thead><tbody>' + body
+    + '<tr class="tot"><td colspan="' + colspanFoot + '">TOTAL</td><td class="c">' + totalQty + '</td><td></td><td class="r">' + money(totalAmt) + '</td>' + (staff ? '<td colspan="3"></td>' : '') + '</tr>'
+    + '</tbody></table>'
+    + '<div class="note">Prices are MRP before discount and GST. Stock figures are as of ' + today + '.</div>'
+    + (autoPrint ? '<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script>' : '')
+    + '</body></html>';
+}
+function exportCartPDF() {
+  var keys = Object.keys(cart);
+  if (!keys.length) { alert('Cart is empty.'); return; }
+  // open the window right now, inside the click, so pop-up blockers allow it
+  var win = window.open('', '_blank');
+  if (!win) { alert('Please allow pop-ups for this site and try again.'); return; }
+  try { win.document.write('<!doctype html><title>Order list</title><body style="font-family:sans-serif;background:#FAF6EF;color:#1A1610;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><div style="font-size:20px;margin-bottom:8px">Preparing your order list&hellip;</div><div style="font-size:13px;color:#8B6F1F">Large carts can take a little while</div></div></body>'); } catch (e) {}
+  var rows = keys.map(function(sku) { return {sku: sku, p: PRODUCTS.find(function(x){ return x.sku === sku; }), qty: cart[sku]}; }).filter(function(r){ return r.p; });
+  Promise.all(rows.map(function(r){ return cartImgToData_(r.p.img); })).then(function(imgs) {
+    var html = buildCartPdfHtml_(rows, imgs, true);
+    win.document.open(); win.document.write(html); win.document.close();
+  }).catch(function(e) {
+    try { win.close(); } catch (x) {}
+    alert('Could not build the PDF: ' + (e && e.message ? e.message : e));
+  });
 }
 
 // Quick Excel export of just the current cart — SKU, Qty, Price, Total. Available before placing the order.
@@ -8749,9 +8910,15 @@ buildHome();
 buildAccDropdown();
 </script>
 <!-- ===== IMAGE LIGHTBOX ===== -->
-<div class="img-lightbox" id="img-lightbox" onclick="closeLightbox()">
+<div class="img-lightbox" id="img-lightbox" onclick="lbBackdrop(event)">
   <span class="lb-close" onclick="closeLightbox()">&#x2715;</span>
-  <img id="lb-img" src="" alt="">
+  <div class="lb-tools">
+    <button type="button" onclick="lbZoom(event,1.5)" title="Zoom in">+</button>
+    <button type="button" onclick="lbZoom(event,1/1.5)" title="Zoom out">&minus;</button>
+    <button type="button" class="wide" onclick="lbZoom(event,0)">Reset</button>
+  </div>
+  <img id="lb-img" src="" alt="" draggable="false">
+  <div class="lb-hint">Scroll, pinch or double-tap to zoom &middot; drag to move</div>
   <div class="lb-sku" id="lb-sku"></div>
 </div>
 
