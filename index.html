@@ -2585,7 +2585,7 @@ function showMarkedReview_(res, fileName) {
             + '<div style="flex:1;min-width:0;font-family:var(--f-ui)">'
             + '<div style="font-size:0.74rem;font-weight:600;color:var(--dark);letter-spacing:0.04em">' + esc(r.sku) + '</div>'
             + '<div style="font-size:0.64rem;color:var(--muted)">' + esc(p.cat || '') + ' &middot; Rs ' + Number(p.mrp || 0).toLocaleString('en-IN') + ' &middot; page ' + r.page + '</div>'
-            + '<div style="font-size:0.62rem;color:' + (avail > 0 ? 'var(--muted2)' : '#B03A2E') + '">' + (avail > 0 ? avail + ' in stock' : 'Out of stock') + (weak ? ' &middot; <span style="color:#B7791F">please check this one</span>' : '') + '</div>'
+            + '<div style="font-size:0.62rem;color:' + (avail > 0 ? 'var(--muted2)' : '#B03A2E') + '">' + (avail > 0 ? (p.loc ? 'Warehouse ' + cartLocInfo_(p, 1).wh + ' &middot; Juhu ' + cartLocInfo_(p, 1).ju : avail + ' in stock') : 'Out of stock') + (weak ? ' &middot; <span style="color:#B7791F">please check this one</span>' : '') + '</div>'
             + '</div>'
             + '<div style="flex:none;font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2)">Qty 1</div>'
             + '</div>';
@@ -4600,6 +4600,44 @@ function setNewCustGST(applyGst) {
   window.GST_EXEMPT = (applyGst === false);
 }
 
+// ===== WAREHOUSE vs JUHU STOCK IN THE CART (staff only) =====
+// Rajul sends customers PDFs of just two places - the warehouse (Amrut Niwas) and the Juhu
+// store - so the cart tells her, for every product, how many pieces sit in each place and
+// where to pick the ordered quantity from. Customers never see this.
+function cartLocInfo_(p, qty) {
+  var l = p.loc || {};
+  var wh = Math.max(0, Math.floor(Number(l['Amrut Niwas']) || 0));
+  var ju = Math.max(0, Math.floor(Number(l['Juhu Store']) || 0));
+  var fromWh = Math.min(qty, wh), fromJu = Math.min(qty - fromWh, ju);
+  var kind = (wh >= qty) ? 'wh' : (wh === 0 && ju > 0 && ju >= qty) ? 'ju' : (fromWh + fromJu >= qty) ? 'both' : 'short';
+  return {wh: wh, ju: ju, fromWh: fromWh, fromJu: fromJu, short: qty - fromWh - fromJu, kind: kind};
+}
+function cartLocLineHTML_(p, qty) {
+  if (!EMP_PROFILE || !p.loc) return '';
+  var i = cartLocInfo_(p, qty), pick, color;
+  if (i.kind === 'wh') { pick = 'Pick ' + qty + ' from warehouse'; color = '#2D6A3E'; }
+  else if (i.kind === 'ju') { pick = 'Only at Juhu - last ' + i.ju + ' pc' + (i.ju === 1 ? '' : 's') + ', pick ' + qty + ' from Juhu'; color = '#B7791F'; }
+  else if (i.kind === 'both') { pick = 'Pick ' + i.fromWh + ' warehouse + ' + i.fromJu + ' Juhu'; color = '#B7791F'; }
+  else { pick = (i.fromWh + i.fromJu) === 0 ? 'Not in warehouse or Juhu' : ('Only ' + (i.fromWh + i.fromJu) + ' in these two places - short by ' + i.short); color = '#B03A2E'; }
+  return '<div style="margin-top:3px;font-size:0.68rem;line-height:1.45;color:var(--ink)">Warehouse <b>' + i.wh + '</b> &middot; Juhu <b>' + i.ju + '</b>'
+    + '<div style="color:' + color + ';font-weight:600">' + pick + '</div></div>';
+}
+function cartLocSummaryHTML_(keys) {
+  if (!EMP_PROFILE) return '';
+  var c = {wh: 0, ju: 0, both: 0, short: 0}, any = false;
+  keys.forEach(function(sku) {
+    var p = PRODUCTS.find(function(x){ return x.sku === sku; }); if (!p || !p.loc) return;
+    any = true; c[cartLocInfo_(p, cart[sku]).kind]++;
+  });
+  if (!any) return '';
+  return '<div style="padding:0.55rem 0.8rem;background:#F2F7F2;border-bottom:1px solid var(--border);font-size:0.68rem;line-height:1.6;color:var(--ink)">'
+    + '<b>' + c.wh + '</b> product' + (c.wh === 1 ? '' : 's') + ' available in the warehouse'
+    + ' &middot; <b style="color:#B7791F">' + c.ju + '</b> only at Juhu store (last pieces)'
+    + (c.both ? ' &middot; <b style="color:#B7791F">' + c.both + '</b> need warehouse + Juhu' : '')
+    + (c.short ? ' &middot; <b style="color:#B03A2E">' + c.short + '</b> short in these two places' : '')
+    + '</div>';
+}
+
 function renderPanel() {
   const keys = Object.keys(cart);
   const itemsEl = document.getElementById('p-items');
@@ -4617,6 +4655,7 @@ function renderPanel() {
   html += '<button onclick="if(confirm(\'Clear all items from cart?\'))clearCart()" style="background:none;border:1px solid var(--red);color:var(--red);padding:0.25rem 0.6rem;font-size:0.65rem;letter-spacing:0.08em;cursor:pointer;border-radius:2px">CLEAR CART</button>';
   html += '</div>';
   html += '</div>';
+  html += cartLocSummaryHTML_(keys);
   html += keys.map(sku => {
     const p=PRODUCTS.find(x=>x.sku===sku); if(!p) return '';
     const qty=cart[sku]; totalQty+=qty; totalAmt+=p.mrp*qty;
@@ -4627,6 +4666,7 @@ function renderPanel() {
         <div class="oi-sku">${sku}</div>
         <div class="oi-name">${p.cat}</div>
         <div class="oi-price">Rs ${p.mrp.toLocaleString('en-IN')} x ${qty} = Rs ${(p.mrp*qty).toLocaleString('en-IN')}</div>
+        ${cartLocLineHTML_(p, qty)}
         <div class="oi-actions">
           <div class="qty-ctrl"><button class="q-btn" onclick="changeQty('${sku}',-1)" style="width:20px;height:20px">-</button><span class="q-num">${qty}</span><button class="q-btn" onclick="changeQty('${sku}',1)" style="width:20px;height:20px">+</button></div>
           <button class="oi-rm" onclick="removeItem('${sku}')">Remove</button>
@@ -4648,7 +4688,8 @@ function exportCartExcel() {
   var keys = Object.keys(cart);
   if (!keys.length) { alert('Cart is empty.'); return; }
 
-  var rows = [['SKU', 'Category', 'Qty', 'Price (Rs)', 'Total (Rs)']];
+  var withLoc = !!EMP_PROFILE;
+  var rows = [['SKU', 'Category', 'Qty', 'Price (Rs)', 'Total (Rs)'].concat(withLoc ? ['Warehouse stock', 'Juhu stock', 'Pick from'] : [])];
   var grandTotal = 0, totalQty = 0;
   keys.forEach(function(sku){
     var p = PRODUCTS.find(function(x){ return x.sku === sku; });
@@ -4657,13 +4698,18 @@ function exportCartExcel() {
     var total = p.mrp * qty;
     grandTotal += total;
     totalQty += qty;
-    rows.push([sku, p.cat, qty, p.mrp, total]);
+    var extra = [];
+    if (withLoc) {
+      var li = cartLocInfo_(p, qty);
+      extra = [li.wh, li.ju, li.kind === 'wh' ? 'Warehouse' : li.kind === 'ju' ? 'Juhu (last pieces)' : li.kind === 'both' ? (li.fromWh + ' warehouse + ' + li.fromJu + ' Juhu') : ('Short by ' + li.short)];
+    }
+    rows.push([sku, p.cat, qty, p.mrp, total].concat(extra));
   });
   rows.push([]);
   rows.push(['', '', totalQty, 'TOTAL', grandTotal]);
 
   var ws = XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols'] = [{wch:20},{wch:18},{wch:8},{wch:12},{wch:14}];
+  ws['!cols'] = [{wch:20},{wch:18},{wch:8},{wch:12},{wch:14},{wch:16},{wch:12},{wch:22}];
   var wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Cart');
   XLSX.writeFile(wb, 'TieHub_Cart_' + Date.now() + '.xlsx');
