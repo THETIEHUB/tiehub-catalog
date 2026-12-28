@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tie Hub B2B Catalog - Staff Training</title>
+<style>
+:root{--cream:#FAF6EF;--cream2:#F3EDE0;--dark:#1A1612;--gold:#C7A653;--gold2:#8B6F1F;--ink:#2a241c;--muted:#7a7266;--border:#E3D9C4;--green:#2D6A3E;--amber:#B7791F;--red:#B03A2E}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#EFE9DC;color:var(--ink)}
+.top{background:var(--dark);color:var(--cream);padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top .brand{font-family:Georgia,serif;font-size:1.35rem;letter-spacing:.12em}
+.top .sub{font-size:.8rem;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:1px solid var(--gold);background:transparent;color:var(--gold);padding:8px 14px;border-radius:4px;cursor:pointer;font-size:.8rem;letter-spacing:.05em}
+.btn:hover{background:var(--gold);color:var(--dark)}
+.emb .top{padding:8px 14px}.emb .top .brand,.emb #btnPrint{display:none}.emb .wrap{padding:10px}.emb .quick{margin-bottom:10px}
+.lang{display:inline-flex;gap:4px}.btn.lb.on{background:var(--gold);color:var(--dark);font-weight:700}
+.btn.solid{background:var(--gold);color:var(--dark);font-weight:600}
+.wrap{display:flex;gap:18px;padding:18px;max-width:1320px;margin:0 auto;align-items:flex-start}
+nav#lessons{width:270px;flex:none;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+nav#lessons h3{margin:8px 10px 6px;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lc{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.lc:hover{background:var(--cream)}
+.lc.on{background:#FBF3DC;border-color:var(--gold)}
+.lc .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--dark);color:var(--cream);font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.lc.on .n{background:var(--gold);color:var(--dark)}
+.lc .t{font-size:.84rem;line-height:1.25;font-weight:600}
+.lc .d{font-size:.7rem;color:var(--muted);font-weight:400}
+main{flex:1;min-width:0}
+.lh h2{margin:0 0 4px;font-family:Georgia,serif;font-size:1.6rem}
+.lh p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+.stage-wrap{background:#d8d0be;border-radius:10px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.chrome{display:flex;align-items:center;gap:6px;background:#e7e0d1;border-radius:8px 8px 0 0;padding:6px 10px;font-size:.72rem;color:#6b6456}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#c4bba6;display:inline-block}
+.chrome .url{flex:1;background:#fff;border-radius:10px;padding:2px 10px;margin-left:8px;white-space:nowrap;overflow:hidden}
+.stage{position:relative;width:100%;aspect-ratio:960/540;overflow:hidden;background:#fff;border-radius:0 0 8px 8px}
+.inner{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0}
+.capbar{margin-top:10px;background:var(--dark);color:#fff;border-radius:8px;padding:12px 16px;min-height:58px;display:flex;align-items:center;gap:12px;font-size:1.02rem;line-height:1.35}
+.capbar b{flex:none;background:var(--gold);color:var(--dark);border-radius:4px;padding:2px 8px;font-size:.78rem}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.ctrl .btn{border-color:#b9ab84;color:#5d4d1e;background:#fff}
+.ctrl .btn:hover{background:var(--gold);color:var(--dark)}
+.bar{flex:1;min-width:140px;height:6px;background:#d9d1bf;border-radius:3px;position:relative;cursor:pointer}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:3px;width:0}
+.below{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:6px}
+.card2{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.card2 h4{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.card2 ol,.card2 ul{margin:0;padding-left:20px;font-size:.88rem;line-height:1.55}
+.card2 li{cursor:pointer}.card2 li:hover{color:var(--gold2)}
+.card2 li.cur{font-weight:700;color:var(--gold2)}
+.card2 ul li{cursor:default}.card2 ul li:hover{color:inherit}
+.quick{max-width:1320px;margin:6px auto 40px;padding:0 18px}
+.quick table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:.86rem}
+.quick th{background:var(--dark);color:var(--cream);text-align:left;padding:9px 12px;font-weight:600;letter-spacing:.06em;font-size:.75rem;text-transform:uppercase}
+.quick td{padding:8px 12px;border-top:1px solid var(--border);vertical-align:top}
+.quick td:first-child{white-space:nowrap;font-weight:600}
+.quick h3{font-family:Georgia,serif;margin:18px 0 10px}
+@media(max-width:900px){.wrap{flex-direction:column}nav#lessons{width:100%;position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr}.below{grid-template-columns:1fr}}
+@media print{.top .btn,nav#lessons,.stage-wrap,.ctrl,.capbar{display:none}.wrap{display:block}.below{display:block}body{background:#fff}}
+
+/* ================= mock catalog (inside .inner, 960x540) ================= */
+.m{font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);font-size:11px}
+.layer{position:absolute;left:0;top:0;width:960px;height:540px;background:var(--cream);display:none}
+.layer.on{display:block}
+.m-login{background:#1A1612;display:none;align-items:center;justify-content:center}.m-login.on{display:flex}
+.lgbox{width:330px;background:#fff;border-top:3px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.lgbox .hd{background:#1A1612;color:#fff;text-align:center;padding:18px 0;font-family:Georgia,serif;font-size:20px;letter-spacing:.2em}
+.lgbox .hd small{display:block;color:var(--gold);font-size:8px;letter-spacing:.2em;font-family:Inter,Arial;margin-top:4px}
+.lgbox .bd{padding:18px 22px}
+.lgbox label{font-size:8px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.fld{height:30px;border:1px solid var(--border);background:var(--cream);margin:4px 0 12px;padding:7px 9px;font-size:12px}
+.lgbtn{background:#1A1612;color:#fff;text-align:center;padding:10px;font-size:10px;letter-spacing:.2em}
+.m-head{height:50px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 18px}
+.m-head .lg{font-family:Georgia,serif;font-size:17px;letter-spacing:.12em}
+.m-head .lg small{display:block;font-family:Inter;font-size:7px;color:var(--gold2);letter-spacing:.1em}
+.sbox{flex:1;max-width:340px;height:28px;border:1px solid var(--border);background:var(--cream);padding:7px 10px;color:#9a917f;font-size:11px;white-space:nowrap;overflow:hidden}
+.sbox.has{color:var(--ink)}
+.hb{background:#1A1612;color:#fff;padding:8px 12px;font-size:10px;letter-spacing:.08em;position:relative;white-space:nowrap}
+.hb.g{background:#fff;color:#1A1612;border:1px solid #1A1612}
+.badge{background:var(--gold);color:#1A1612;border-radius:9px;padding:1px 6px;margin-left:6px;font-weight:700}
+.m-nav{height:30px;background:#1A1612;display:flex;gap:2px;padding:0 14px;align-items:center}
+.m-nav span{color:#d8cfb8;font-size:10px;letter-spacing:.1em;padding:7px 12px;text-transform:uppercase}
+.m-nav span.on{color:#1A1612;background:var(--gold)}
+.m-body{display:flex;height:460px}
+.m-side{width:150px;background:#fff;border-right:1px solid var(--border);padding:12px 12px;font-size:10px}
+.m-side h5{margin:10px 0 6px;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold2)}
+.chip{display:inline-block;border:1px solid var(--border);padding:3px 8px;margin:0 3px 4px 0;border-radius:10px;font-size:10px;background:#fff}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1A1612;font-weight:700}
+.ck{display:flex;gap:6px;align-items:center;margin:3px 0}
+.ck i{width:11px;height:11px;border:1px solid #9a8f78;border-radius:2px;display:inline-block;background:#fff;position:relative}
+.ck i.on{background:var(--gold);border-color:var(--gold2)}.ck i.on:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid #1A1612;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.m-main{flex:1;padding:10px 12px;overflow:hidden;position:relative}
+.m-tool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.tb{background:#1A1612;color:#fff;padding:6px 9px;font-size:9.5px;letter-spacing:.05em;position:relative;white-space:nowrap}
+.tb.wa{background:#25D366}.tb.fl{background:#3D3830}.tb.dl{background:#8B6F1F}
+.selall{display:flex;gap:5px;align-items:center;background:#F3EDE0;border:1px solid var(--gold);border-radius:3px;padding:4px 7px;color:#8B6F1F;font-size:9.5px}
+.selbar{display:none;color:#8B6F1F;font-size:10px}.selbar.on{display:inline}
+.selbar u{cursor:pointer}
+.dd{display:none;position:absolute;left:0;top:100%;margin-top:2px;background:#fff;color:#1A1612;border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.2);min-width:150px;z-index:5;letter-spacing:0}
+.dd.on{display:block}
+.dd div{padding:7px 10px;font-size:10.5px;border-bottom:1px solid #f0ead9;white-space:nowrap}
+.dd div.hi{background:#FBF3DC}
+.m-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.pcard{background:#fff;border:1px solid var(--border);position:relative;padding:6px}
+.pcard.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.pcard .cb{position:absolute;left:8px;top:8px;width:15px;height:15px;border:1.5px solid #9a8f78;background:#fff;border-radius:3px;z-index:2}
+.pcard.sel .cb{background:var(--gold);border-color:var(--gold2)}
+.pcard.sel .cb:after{content:"";position:absolute;left:4px;top:0px;width:4px;height:9px;border:solid #1A1612;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pic{height:88px;background:#f6f1e6;display:flex;align-items:center;justify-content:center;position:relative}
+.pic svg{height:80px}
+.pcard .sku{font-weight:700;font-size:10.5px;margin-top:5px}
+.pcard .cat{color:var(--muted);font-size:9.5px}
+.pcard .stf{margin-top:3px;font-size:8.5px;color:#6a4f0e;background:#FBF3DC;padding:2px 4px;line-height:1.35}
+.m-ov{position:absolute;inset:0;background:rgba(26,22,16,.78);display:none;align-items:center;justify-content:center;z-index:20}
+.m-ov.on{display:flex}
+.mbox{background:var(--cream);width:420px;border-top:3px solid var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mbox .mh{padding:12px 16px;border-bottom:1px solid var(--border);font-family:Georgia,serif;font-size:17px;display:flex;justify-content:space-between}
+.mbox .mb{padding:14px 16px;font-size:11px;line-height:1.55}
+.mbtn{display:block;text-align:center;padding:10px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-top:8px;background:#fff;border:1px solid #cbbd98}
+.mbtn.d{background:#1A1612;color:#fff;border:none}.mbtn.g{background:var(--gold);color:#fff;border:none}
+.mnote{font-size:9.5px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5}
+.prog{height:8px;background:#e8e0cc;border-radius:4px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s}
+.m-cart{position:absolute;right:0;top:0;width:360px;height:540px;background:var(--cream);box-shadow:-8px 0 30px rgba(0,0,0,.35);transform:translateX(105%);transition:transform .45s;z-index:15;display:flex;flex-direction:column}
+.m-cart.on{transform:none}
+.ch{background:#1A1612;color:#fff;padding:11px 14px;font-family:Georgia,serif;font-size:15px;display:flex;justify-content:space-between}
+.addsku{background:#FBF7EC;border-bottom:1px solid var(--border);padding:7px 12px;font-size:9px}
+.addsku .row{display:flex;gap:5px;margin-top:3px}
+.addsku .in{flex:1;border:1px solid var(--border);background:#fff;padding:5px 6px;font-size:10px;min-height:22px}
+.addsku .in.q{flex:none;width:38px;text-align:center}.addsku .in.m{flex:none;width:58px}
+.addsku .go{background:#1A1612;color:#fff;padding:6px 9px;font-size:9px}
+.cart-man{display:none;margin-top:5px;padding:6px;background:#fff;border:1px dashed var(--gold)}.cart-man.on{display:block}
+.cstrip{padding:6px 12px;background:#F2F7F2;border-bottom:1px solid var(--border);font-size:9.5px;line-height:1.5}
+.cbar{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;background:#FAF3E0;border-bottom:1px solid var(--border);font-size:9px;color:var(--muted)}
+.cbar span.b{border:1px solid var(--gold);color:var(--gold);padding:2px 6px;margin-left:4px;font-size:8.5px}
+.citems{flex:1;overflow:hidden;padding:4px 12px}
+.oi{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.oi .th{width:42px;height:42px;background:#f6f1e6;display:flex;align-items:center;justify-content:center;flex:none}
+.oi .th svg{height:38px}
+.oi .sk{font-weight:700;font-size:10.5px}
+.oi .pl{font-size:9px;font-weight:600}
+.oi .qc{font-size:9px;margin-top:2px}
+.oi .qc b{display:inline-block;border:1px solid #bdb08a;width:15px;text-align:center}
+.cfoot{padding:9px 12px;border-top:1px solid var(--border);background:#fff}
+.cfoot .tt{display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:6px}
+.m-toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,40px);background:#1A1612;color:#fff;padding:9px 16px;border-radius:5px;font-size:11px;opacity:0;transition:.35s;z-index:40;border-left:3px solid var(--gold);max-width:520px;text-align:center}
+.m-toast.on{opacity:1;transform:translate(-50%,0)}
+.m-lb{position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff}
+.m-lb.on{display:flex}
+.m-lb .big{width:260px;height:300px;background:#f6f1e6;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px}
+.m-lb .big svg{height:280px;transition:transform .4s}
+.m-lb .bt{margin-top:10px;display:flex;gap:8px;align-items:center;font-size:12px}
+.m-lb .bt span{border:1px solid #aaa;padding:3px 11px;border-radius:3px;font-size:13px}
+.dashtabs{display:flex;gap:4px;padding:0 18px;background:#fff;border-bottom:1px solid var(--border)}
+.dashtabs span{padding:10px 12px;font-size:10.5px;color:var(--muted);border-bottom:3px solid transparent}
+.dashtabs span.on{color:#1A1612;border-color:var(--gold);font-weight:700}
+.dpanel{padding:14px 18px;font-size:11px}
+.dpanel table{width:100%;border-collapse:collapse;background:#fff;font-size:10px}
+.dpanel th{background:#F3EDE0;text-align:left;padding:6px 8px;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase}
+.dpanel td{padding:6px 8px;border-top:1px solid var(--border)}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:9px;background:#E7F1E9;color:var(--green)}
+.pill.a{background:#FBEBCB;color:var(--amber)}.pill.r{background:#F7DAD6;color:var(--red)}
+.mnav2{display:flex;gap:6px;padding:8px 18px;background:#1A1612}
+.mnav2 span{color:#d8cfb8;font-size:10px;padding:6px 10px;letter-spacing:.06em}
+.mnav2 span.on{background:var(--gold);color:#1A1612}
+.pothumb{display:flex;gap:6px;margin:8px 0}
+.pothumb span{border:1px solid #cbbd98;background:#fff;padding:5px 8px;font-size:9.5px}.pothumb span.on{background:#1A1612;color:#fff}
+.rv{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rv .rc{background:#fff;border:1px solid var(--border);padding:5px;position:relative;font-size:9px}
+.rv .rc .t{height:56px;background:#f6f1e6;display:flex;align-items:center;justify-content:center;position:relative}
+.rv .rc .t svg{height:50px}
+.rv .rc .circ{position:absolute;inset:6px 24px;border:2.5px solid #e23b3b;border-radius:50%}
+#cursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:60;pointer-events:none;transition:transform .85s cubic-bezier(.45,.05,.25,1);opacity:0}
+#cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#cursor .rip{position:absolute;left:-10px;top:-10px;width:22px;height:22px;border-radius:50%;border:3px solid #e23b3b;opacity:0}
+#cursor.click .rip{animation:rip .5s}
+@keyframes rip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.pdot{position:absolute;z-index:50;border:3px solid #e23b3b;border-radius:6px;pointer-events:none;box-shadow:0 0 0 3px rgba(226,59,59,.25);transition:all .4s}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">THE TIE HUB</div>
+  <div class="sub" id="u-sub">B2B Catalog · Staff Training</div>
+  <div class="sp"></div>
+  <span class="lang"><button class="btn lb" data-l="en">English</button><button class="btn lb" data-l="hn">Hinglish</button><button class="btn lb" data-l="hi">हिन्दी</button></span>
+  <button class="btn" id="btnAll">▶ Play all lessons</button>
+  <button class="btn" id="btnPrint" onclick="window.print()">🖨 Print quick card</button>
+</div>
+
+<div class="wrap">
+  <nav id="lessons"></nav>
+  <main>
+    <div class="lh"><h2 id="lt"></h2><p id="ld"></p></div>
+    <div class="stage-wrap">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">thetiehub.github.io/tiehub-catalog</span></div>
+      <div class="stage" id="stage"><div class="inner m" id="inner">
+        <div id="scr"></div>
+        <div id="cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7 18 2.6-7.4L20 10z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rip"></span></div>
+      </div></div>
+    </div>
+    <div class="capbar"><b id="stepn">1/1</b><span id="cap"></span></div>
+    <div class="ctrl">
+      <button class="btn" id="bPrev">⏮ Back</button>
+      <button class="btn solid" id="bPlay">⏸ Pause</button>
+      <button class="btn" id="bNext">Next ⏭</button>
+      <button class="btn" id="bRe">↺ Replay</button>
+      <div class="bar" id="bar"><i id="barf"></i></div>
+      <button class="btn" id="bSpd">Speed 1x</button>
+      <button class="btn" id="bVoice" style="display:none">🔊 Voice: off</button>
+    </div>
+    <div class="below">
+      <div class="card2"><h4 id="u-steps">Steps in words (click a step to jump)</h4><ol id="stepsl"></ol></div>
+      <div class="card2"><h4 id="u-rem">Remember</h4><ul id="tips"></ul></div>
+    </div>
+  </main>
+</div>
+
+<div class="quick" id="quick"></div>
+
+<script>
+/* ============================ mock content ============================ */
+const P=[
+ {sku:'TTH-SNT-484',c:'#2f4b8c',g:'A',wh:4,ju:0,mrp:1500},
+ {sku:'TTH-SNT-529',c:'#1f7f86',g:'A',wh:30,ju:1,mrp:1500},
+ {sku:'TTH-SNT-241',c:'#a63a3a',g:'B',wh:0,ju:2,mrp:1500},
+ {sku:'TTH-SNT-244',c:'#3b7a4b',g:'B',wh:12,ju:0,mrp:1500},
+ {sku:'TTH-SNT-255',c:'#6b4b8c',g:'A',wh:8,ju:1,mrp:1500},
+ {sku:'TTH-SNT-256',c:'#2a2a2e',g:'C',wh:0,ju:0,mrp:1500},
+ {sku:'TTH-SNT-263',c:'#c4742a',g:'B',wh:21,ju:0,mrp:1500},
+ {sku:'TTH-SNT-264',c:'#243a63',g:'A',wh:15,ju:3,mrp:1500}
+];
+function tie(c,h){return '<svg viewBox="0 0 40 100" '+(h?'':'')+'><path d="M14 2h12l2 10-4 6 8 70-10 10-10-10 8-70-4-6z" fill="'+c+'"/><path d="M14 2h12l2 10-4 6h-8l-4-6z" fill="rgba(255,255,255,.18)"/><path d="M15 34l12 6M14 48l14 7M13 62l15 8" stroke="rgba(255,255,255,.22)" stroke-width="2"/></svg>';}
+const BASE=`
+<div class="layer m-login on" id="L-login"><div class="lgbox"><div class="hd">THE TIE HUB<small>B2B WHOLESALE CATALOG</small></div><div class="bd">
+ <div style="font-size:15px;font-weight:600;margin-bottom:2px">Welcome Back</div><div style="font-size:9px;color:var(--muted);margin-bottom:12px"><i>Sign in with your credentials to browse the catalog.</i></div>
+ <label>Username</label><div class="fld" id="lg-user"><span id="lg-user-t" style="color:#aaa">Enter your username</span></div>
+ <label>Password</label><div class="fld" id="lg-pass"><span id="lg-pass-t" style="color:#aaa">Enter your password</span></div>
+ <div class="lgbtn" id="lg-btn">SIGN IN →</div></div></div></div>
+
+<div class="layer" id="L-dash">
+ <div class="m-head"><div class="lg">THE TIE HUB<small>Employee Dashboard</small></div><div style="flex:1"></div><span class="hb" id="dash-browse">🛍 Browse Catalog</span><span class="hb g" id="dash-out">Sign Out</span></div>
+ <div class="dashtabs" id="dtabs"><span class="on" id="dt-0">Order Queue</span><span id="dt-1">My Customers</span><span id="dt-2">Payments</span><span id="dt-3">Abandoned Carts</span><span id="dt-4">Add Customer</span><span id="dt-5">Visits &amp; Follow-ups</span><span id="dt-6">Flipbooks</span></div>
+ <div class="dpanel" id="dpanel"></div>
+</div>
+
+<div class="layer" id="L-cat">
+ <div class="m-head"><div class="lg">THE TIE HUB<small>by Big Five Inc. · B2B Wholesale</small></div>
+  <div class="sbox" id="m-search"><span id="m-search-t">Search SKU e.g. TTH-WLPS-1026</span></div>
+  <div style="flex:1"></div><span class="hb g" id="m-bulk2">⬆ Bulk Order</span><span class="hb" id="m-order">🛒 &nbsp;Order<span class="badge" id="m-badge">0</span></span><span class="hb g" id="m-back">← Dashboard</span></div>
+ <div class="m-nav" id="m-nav"><span class="on" id="nav-0">All</span><span id="nav-1">Neckties</span><span id="nav-2">Bow ties</span><span id="nav-3">Pocket Square</span><span id="nav-4">Cufflinks</span><span id="nav-5">Metal Lapel Pins</span></div>
+ <div class="m-body">
+  <aside class="m-side"><h5>Price</h5><span class="chip">0-500</span><span class="chip">500-1000</span><span class="chip on" id="pr-2">1000-2500</span>
+   <h5>Final Group</h5><div class="ck" id="fg-A"><i></i>A</div><div class="ck"><i></i>B</div><div class="ck"><i></i>C</div><div class="ck"><i></i>D</div>
+   <h5>Incoming Stock</h5><div class="ck"><i></i>Incoming now</div><div class="ck"><i></i>Overdue</div>
+   <h5>Pattern</h5><span class="chip">Floral</span><span class="chip">Solid</span><span class="chip">Novelty</span></aside>
+  <section class="m-main">
+   <div class="m-tool">
+     <span class="selall" id="m-selall"><i class="ck" style="margin:0"><i id="m-selall-i"></i></i>Select all <span id="m-seln">(509)</span></span>
+     <span class="tb" id="m-loc">All locations ▾<div class="dd" id="m-locdd"><div id="lo-0"><span class="ck" style="margin:0"><i></i>Amrut Niwas (warehouse)</span></div><div><span class="ck" style="margin:0"><i></i>Juhu Store</span></div><div><span class="ck" style="margin:0"><i></i>Kala Ghoda</span></div><div><span class="ck" style="margin:0"><i></i>Chennai Store</span></div></div></span>
+     <span class="selbar" id="m-selbar"><b id="m-selcount">0 selected</b> · <u id="m-clear">Clear</u></span>
+     <span style="flex:1"></span>
+     <span class="tb wa" id="m-wa">📱 WhatsApp</span>
+     <span class="tb" id="m-bulk">⬆ Bulk Order</span>
+     <span class="tb dl" id="m-dl">⬇ Download ▾<div class="dd" id="m-ddmenu"><div id="dd-xl">📊 Excel</div><div id="dd-pdf">⬇ PDF</div><div id="dd-fb">📖 Flipbook</div></div></span>
+     <span class="tb fl" id="m-up">⬆ Upload PDF → Flipbook Link</span>
+   </div>
+   <div class="m-grid" id="m-grid"></div>
+  </section>
+ </div>
+</div>
+
+<div class="m-cart" id="m-cart">
+ <div class="ch"><span>B2B Purchase Order</span><span id="c-x">×</span></div>
+ <div class="addsku"><b style="letter-spacing:.1em;color:#8B6F1F">ADD BY SKU CODE</b>
+  <div class="row"><div class="in" id="as-code"><span id="as-code-t" style="color:#aaa">e.g. TTH-SNT-484</span></div><div class="in q" id="as-qty">1</div><div class="go" id="as-go">ADD</div></div>
+  <div id="as-msg" style="margin-top:3px;min-height:12px"></div>
+  <div class="cart-man" id="as-man"><div style="margin-bottom:4px">Not in the catalog. Add it by hand:</div><div class="row"><div class="in" id="as-cat">Category...</div><div class="in m" id="as-mrp">MRP</div><div class="go" style="background:#8B6F1F" id="as-mgo">ADD MANUALLY</div></div></div>
+ </div>
+ <div id="c-strip"></div>
+ <div class="cbar"><span id="c-n">0 SKUs in cart</span><span><span class="b" id="c-pdf">⬇ PDF</span><span class="b" id="c-xl">⬇ EXCEL</span><span class="b" style="color:#B03A2E;border-color:#B03A2E">CLEAR CART</span></span></div>
+ <div class="citems" id="c-items"></div>
+ <div class="cfoot"><div class="tt"><span id="c-q">0 pcs</span><b id="c-t">Rs 0</b></div><div class="mbtn d" style="margin:0" id="c-go">Review &amp; Confirm Order →</div></div>
+</div>
+
+<div class="m-ov" id="m-ov"></div>
+<div class="m-lb" id="m-lb"><div style="font-size:12px;margin-bottom:6px;letter-spacing:.1em" id="lb-sku"></div><div class="big" id="lb-big"></div><div class="bt"><span id="lb-minus">−</span><span id="lb-plus">+</span><span id="lb-reset">Reset</span><span id="lb-x">✕</span></div></div>
+<div class="m-toast" id="m-toast"></div>
+`;
+
+/* ============================ mock engine ============================ */
+const inner=document.getElementById('inner'),stage=document.getElementById('stage'),scr=document.getElementById('scr'),cursor=document.getElementById('cursor');
+let st,token=0,paused=false,speed=1,curLesson=0,curStep=0,playAll=false,running=false;
+const $=s=>scr.querySelector(s);
+function fit(){const k=stage.clientWidth/960;inner.style.transform='scale('+k+')'}
+window.addEventListener('resize',fit);
+
+function resetMock(){
+  scr.innerHTML=BASE;
+  st={sel:new Set(),all:false,unt:new Set(),total:509,f:{sku:null,g:null,wh:false},cart:[],zoom:1};
+  buildGrid();renderCart();
+  cursor.style.opacity=0;
+}
+function buildGrid(){
+  const g=$('#m-grid');
+  g.innerHTML=P.map((p,i)=>`<div class="pcard" data-i="${i}" id="pc-${i}"><div class="cb" id="cb-${i}"></div><div class="pic" id="pic-${i}">${tie(p.c)}</div><div class="sku">${p.sku}</div><div class="cat">Neckties · Rs ${p.mrp.toLocaleString('en-IN')}</div><div class="stf" id="stf-${i}">Group ${p.g} · Warehouse ${p.wh} · Juhu ${p.ju}</div></div>`).join('');
+  paintGrid();
+}
+function paintGrid(){
+  P.forEach((p,i)=>{
+    const el=$('#pc-'+i);if(!el)return;
+    const f=st.f;let show=true;
+    if(f.sku&&p.sku!==f.sku)show=false;
+    if(f.g&&p.g!==f.g)show=false;
+    if(f.wh&&p.wh<=0)show=false;
+    el.style.display=show?'':'none';
+    const on=st.all?!st.unt.has(i):st.sel.has(i);
+    el.classList.toggle('sel',on);
+  });
+  const n=st.all?st.total-st.unt.size:st.sel.size;
+  const bar=$('#m-selbar');if(bar){bar.classList.toggle('on',n>0);$('#m-selcount').textContent=n+' selected'}
+  const ai=$('#m-selall-i');if(ai)ai.classList.toggle('on',st.all);
+}
+function toggleCard(i){
+  if(st.all){st.unt.has(i)?st.unt.delete(i):st.unt.add(i)}else{st.sel.has(i)?st.sel.delete(i):st.sel.add(i)}
+  paintGrid();
+}
+function setAll(){st.all=true;st.unt=new Set();st.sel=new Set();paintGrid()}
+function clearSel(){st.all=false;st.unt=new Set();st.sel=new Set();paintGrid()}
+function layer(id){['L-login','L-dash','L-cat'].forEach(x=>{const e=$('#'+x);e&&e.classList.toggle('on',x===id)})}
+function dd(id,on){const e=$('#'+id);e&&e.classList.toggle('on',on)}
+function modal(title,body){const o=$('#m-ov');o.innerHTML='<div class="mbox"><div class="mh"><span>'+title+'</span><span>×</span></div><div class="mb">'+body+'</div></div>';o.classList.add('on')}
+function closeModal(){const o=$('#m-ov');o.classList.remove('on')}
+function cartOpen(on){$('#m-cart').classList.toggle('on',on)}
+function toast(t){const e=$('#m-toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e&&e.classList.remove('on'),2600)}
+function pick(it){
+  if(it.manual)return{t:'Manual SKU - stock not checked',c:'#7A5C00',k:'m'};
+  if(it.wh>=it.qty)return{t:'Pick '+it.qty+' from warehouse',c:'#2D6A3E',k:'wh'};
+  if(it.wh===0&&it.ju>=it.qty)return{t:'Only at Juhu - last '+it.ju+' pc'+(it.ju===1?'':'s')+', pick '+it.qty+' from Juhu',c:'#B7791F',k:'ju'};
+  if(it.wh+it.ju>=it.qty)return{t:'Pick '+it.wh+' warehouse + '+(it.qty-it.wh)+' Juhu',c:'#B7791F',k:'both'};
+  return{t:(it.wh+it.ju)===0?'Not in warehouse or Juhu':'Only '+(it.wh+it.ju)+' in these two places - short by '+(it.qty-it.wh-it.ju),c:'#B03A2E',k:'short'};
+}
+function addCart(sku,qty,extra){
+  let it=st.cart.find(x=>x.sku===sku);
+  if(it){it.qty+=qty;return}
+  const p=P.find(x=>x.sku===sku);
+  st.cart.push(Object.assign({sku,qty,cat:'Neckties',mrp:p?p.mrp:1500,wh:p?p.wh:0,ju:p?p.ju:0,c:p?p.c:'#8a8f98'},extra||{}));
+}
+function renderCart(){
+  const c=st.cart,box=$('#c-items');if(!box)return;
+  let q=0,t=0,k={wh:0,ju:0,short:0,both:0};
+  box.innerHTML=c.map(it=>{q+=it.qty;t+=it.qty*it.mrp;const pi=pick(it);if(k[pi.k]!==undefined)k[pi.k]++;
+    return `<div class="oi" id="oi-${it.sku}"><div class="th">${tie(it.c)}</div><div style="flex:1"><div class="sk">${it.sku}</div><div style="color:var(--muted);font-size:9px">${it.cat}${it.manual?' (manual)':''}</div><div style="font-size:9.5px">Rs ${it.mrp.toLocaleString('en-IN')} x ${it.qty} = Rs ${(it.mrp*it.qty).toLocaleString('en-IN')}</div>${it.manual?'':`<div style="font-size:9px">Warehouse <b>${it.wh}</b> · Juhu <b>${it.ju}</b></div>`}<div class="pl" style="color:${pi.c}">${pi.t}</div></div><div class="qc">− <b>${it.qty}</b> +</div></div>`}).join('');
+  box.scrollTop=box.scrollHeight;
+  $('#c-n').textContent=c.length+' SKUs in cart';
+  $('#c-q').textContent=q+' pcs';$('#c-t').textContent='Rs '+t.toLocaleString('en-IN');
+  $('#m-badge').textContent=q;
+  const real=c.filter(x=>!x.manual).length;
+  $('#c-strip').innerHTML=real?`<div class="cstrip"><b>${k.wh}</b> product${k.wh===1?'':'s'} available in the warehouse · <b style="color:#B7791F">${k.ju}</b> only at Juhu store (last pieces)${k.both?' · <b style="color:#B7791F">'+k.both+'</b> need warehouse + Juhu':''}${k.short?' · <b style="color:#B03A2E">'+k.short+'</b> short in these two places':''}</div>`:'';
+}
+const sleep=(ms,T)=>new Promise((res,rej)=>{let left=ms;const tick=()=>{if(T!==token)return rej('x');if(!paused)left-=40*speed;left<=0?res():setTimeout(tick,40)};tick()});
+async function typeInto(sel,text,T,fast,opt){
+  const el=$(sel);if(!el)return;opt=opt||{};
+  const show=s=>{el.textContent=s;el.style.color=s?'#1A1612':'#aaa'};
+  if(fast||T===null){show(opt.mask?'•'.repeat(text.length):text);return}
+  for(let i=1;i<=text.length;i++){show(opt.mask?'•'.repeat(i):text.slice(0,i));await sleep(70,T)}
+}
+async function typeSearch(text,T,fast){
+  const e=$('#m-search'),el=$('#m-search-t');
+  const show=s=>{el.textContent=s||'Search SKU e.g. TTH-WLPS-1026';e.classList.toggle('has',!!s)};
+  if(fast||T===null){show(text);return}
+  for(let i=1;i<=text.length;i++){show(text.slice(0,i));await sleep(70,T)}
+}
+function dashPanel(i){
+  const tabs=['Order Queue','My Customers','Payments','Abandoned Carts','Add Customer','Visits & Follow-ups','Flipbooks'];
+  for(let k=0;k<7;k++){const e=$('#dt-'+k);e&&e.classList.toggle('on',k===i)}
+  const P_={
+   0:'<b>Order Queue</b> - orders placed, with status (Received → Confirmed → Dispatched → Delivered).<table style="margin-top:8px"><tr><th>PO</th><th>Customer</th><th>Total</th><th>Status</th></tr><tr><td>TTH-2026-41873</td><td>Sharma Fashions</td><td>Rs 42,300</td><td><span class="pill a">Received</span></td></tr><tr><td>TTH-2026-41790</td><td>Mehta Traders</td><td>Rs 18,900</td><td><span class="pill">Confirmed</span></td></tr></table>',
+   1:'<b>My Customers</b> - the customers assigned to you: contact, discount, last visit. Managers see all customers.<table style="margin-top:8px"><tr><th>Shop</th><th>City</th><th>Phone</th><th>Visits</th></tr><tr><td>Sharma Fashions</td><td>Pune</td><td>98xxxxxx01</td><td>6</td></tr><tr><td>Mehta Traders</td><td>Surat</td><td>98xxxxxx02</td><td>3</td></tr></table>',
+   2:'<b>Payments</b> - record a payment received and see what is still pending for each customer.',
+   3:'<b>Abandoned Carts</b> - carts that were filled but never confirmed. Call the customer and help them finish.',
+   4:'<b>Add Customer</b> - add a new buyer. Upload the GST certificate and the form fills itself (GSTIN, name, address).',
+   5:'<b>Visits &amp; Follow-ups</b> - every enquiry with a status: New Enquiry → Contacted → Interested → Follow-up Required → Order Confirmed → Payment Pending → Closed. First contact is due within 2 hours (red "SLA Breach" if late).',
+   6:'<b>Flipbooks</b> - every flipbook link you or your team made. Search by name, then Copy Link, WhatsApp or Open.<table style="margin-top:8px"><tr><th>Name</th><th>Pages</th><th>Link</th></tr><tr><td>Summer Neckties - Sharma</td><td>24</td><td><span class="pill">Copy Link</span> <span class="pill" style="background:#D8F3DF">WhatsApp</span></td></tr></table>'};
+  const d=$('#dpanel');if(d)d.innerHTML=P_[i];
+}
+function posCursor(sel,T){
+  const el=typeof sel==='string'?$(sel):sel;if(!el)return null;
+  const r=el.getBoundingClientRect(),s=inner.getBoundingClientRect(),k=s.width/960;
+  return{x:(r.left-s.left)/k+Math.min(r.width/k*0.5,60),y:(r.top-s.top)/k+Math.min(r.height/k*0.55,30)};
+}
+async function moveTo(sel,T){
+  const p=posCursor(sel);if(!p)return;
+  cursor.style.opacity=1;cursor.style.transform=`translate(${p.x}px,${p.y}px)`;
+  await sleep(950,T);
+}
+function ripple(){cursor.classList.remove('click');void cursor.offsetWidth;cursor.classList.add('click')}
+
+/* ============================ lessons ============================ */
+const LESSONS=[
+{t:'Sign in and open the catalog',d:'First steps: login, dashboard, and how long you stay signed in.',
+ tips:['Use only your own username and password. Never share them.','Employees stay signed in for 30 days on the same phone or computer.','On a shared computer: Back to Dashboard → Sign Out.','Tip: in Chrome you can add the site to the phone home screen to open it like an app.'],
+ steps:[
+ {say:'Open the catalog link in Chrome. You see the Welcome Back screen.',wait:2200},
+ {say:'Type your own username.',at:'#lg-user',act:(T,f)=>typeInto('#lg-user-t','rajul',T,f)},
+ {say:'Type your own password. It shows as dots.',at:'#lg-pass',act:(T,f)=>typeInto('#lg-pass-t','secret12',T,f,{mask:1})},
+ {say:'Click SIGN IN.',at:'#lg-btn',act:()=>{layer('L-dash');dashPanel(0)}},
+ {say:'This is your Dashboard. The tabs you see depend on what the manager allowed for you.',at:'#dt-0',wait:2600},
+ {say:'Click Browse Catalog to open the product catalog.',at:'#dash-browse',act:()=>layer('L-cat')},
+ {say:'To come back, click Dashboard. Sign Out is on the Dashboard screen. You stay signed in for 30 days on this device.',at:'#m-back',wait:3200}]},
+
+{t:'Find products',d:'Search a SKU, use categories and filters, check stock by location, zoom a picture.',
+ tips:['Search accepts part of a SKU.','Final Group, "last bought" and incoming stock are staff-only. Do not show them to customers.','"All locations" changes which stores are counted for stock.','Click a picture to enlarge it. Esc closes.'],
+ steps:[
+ {say:'You are in the catalog. Use the search box to find a SKU.',at:'#m-search',wait:1500},
+ {say:'Type the SKU. Only that product stays on the screen.',at:'#m-search',act:async(T,f)=>{await typeSearch('TTH-SNT-484',T,f);st.f.sku='TTH-SNT-484';paintGrid()}},
+ {say:'Clear the box to see all products again.',at:'#m-search',act:async(T,f)=>{await typeSearch('',T,f);st.f.sku=null;paintGrid()}},
+ {say:'Choose a category from the top menu, for example Neckties.',at:'#nav-1',act:()=>{['nav-0','nav-1'].forEach((x,i)=>$('#'+x).classList.toggle('on',i===1))}},
+ {say:'Use the filters on the left. Tick Final Group A to see only A products.',at:'#fg-A',act:()=>{$('#fg-A i').classList.add('on');st.f.g='A';paintGrid()}},
+ {say:'Staff line under each product: Group, Warehouse stock and Juhu stock. This is for us only, never for customers.',at:'#stf-0',wait:3000},
+ {say:'Open "All locations" to choose which store stock is counted.',at:'#m-loc',act:()=>dd('m-locdd',true)},
+ {say:'Tick Amrut Niwas (the warehouse). Now only products available in the warehouse remain.',at:'#lo-0',act:()=>{$('#lo-0 i').classList.add('on');st.f.wh=true;paintGrid();$('#m-loc').firstChild.textContent='Amrut Niwas ▾'},wait:2400},
+ {say:'Click a product picture to enlarge it.',at:'#pic-0',act:()=>{dd('m-locdd',false);$('#lb-sku').textContent='TTH-SNT-484';$('#lb-big').innerHTML=tie(P[0].c);$('#m-lb').classList.add('on')}},
+ {say:'Use + to zoom in (also mouse wheel, or pinch on the phone). Drag to move.',at:'#lb-plus',act:()=>{$('#lb-big svg').style.transform='scale(1.8)'}},
+ {say:'Click ✕ or press Esc to close.',at:'#lb-x',act:()=>$('#m-lb').classList.remove('on')}]},
+
+{t:'Select products (tick and Select all)',d:'Choose exactly the products you want to download or send.',
+ tips:['Select all ticks the whole current view - every page, not only the 80 you see.','Untick any card you do not want.','If you tick nothing, Download / WhatsApp use everything shown on the screen.','Changing category or filter keeps your ticks.'],
+ steps:[
+ {say:'Every product has a small tick box in its top-left corner.',at:'#cb-0',wait:1800},
+ {say:'Click the tick box to select a product.',at:'#cb-0',act:()=>toggleCard(0)},
+ {say:'Tick two more. The bar shows how many are selected.',at:'#cb-1',act:()=>{toggleCard(1);toggleCard(2)},wait:2200},
+ {say:'Want everything in this view? Click Select all.',at:'#m-selall',act:()=>setAll(),wait:2200},
+ {say:'Now it says 509 selected - all pages. Untick the products you do not want.',at:'#cb-3',act:()=>{toggleCard(3);toggleCard(5)},wait:2400},
+ {say:'Now 507 are selected. Clear removes all ticks.',at:'#m-clear',act:()=>clearSel(),wait:2000}]},
+
+{t:'Download and share (PDF, Excel, Flipbook, WhatsApp)',d:'Send the selected products to a customer.',
+ tips:['PDF = printable catalog with pictures. Flipbook = page-flip online catalog link.','Excel has SKU, category, MRP and stock for your own use.','Choose "Products per page" (1 to 5) for PDF and Flipbook: 1 per page shows a big picture and description.','WhatsApp opens a message with the catalog link for the view you are on.'],
+ steps:[
+ {say:'First tick the products you want to send.',at:'#cb-0',act:()=>{toggleCard(0);toggleCard(1);toggleCard(4)},wait:2000},
+ {say:'Click Download.',at:'#m-dl',act:()=>dd('m-ddmenu',true)},
+ {say:'Excel gives a sheet for your own use. PDF gives a printable catalog. Flipbook gives a page-flip link. Choose PDF.',at:'#dd-pdf',act:()=>{dd('m-ddmenu',false);modal('Catalog PDF','Products per page<div style="display:flex;gap:6px;margin:8px 0">'+[1,2,3,4,5].map(n=>'<span class="chip'+(n===4?' on':'')+'" style="padding:6px 14px">'+n+'</span>').join('')+'</div><div class="mnote" style="text-align:left">Fewer per page = bigger pictures. More per page = fewer pages.</div><div class="mbtn g" id="md-go">Create PDF</div>')},wait:2800},
+ {say:'Click Create. Your PDF is made from the 3 ticked products and downloads.',at:'#md-go',act:()=>{closeModal();toast('PDF downloaded: 3 products')}},
+ {say:'WhatsApp starts a message with the catalog link for what you are viewing.',at:'#m-wa',act:()=>toast('Opens WhatsApp with the catalog link'),wait:2400},
+ {say:'Done. Send the PDF or the link to your customer.',wait:1800}]},
+
+{t:'Upload the customer\'s Excel (Bulk Order)',d:'Put many SKUs in the cart in one go.',
+ tips:['The file needs two columns: SKU and Quantity (.xlsx, .xls or .csv).','First time? Click "Download template" for an example file.','SKUs that are not found or out of stock are listed after the upload - check that list.','After the upload the cart opens by itself.'],
+ steps:[
+ {say:'Click Bulk Order.',at:'#m-bulk',act:()=>modal('Bulk <em style="color:#C7A653">Order</em>','First time? Download our Excel template. Already have your file? Upload it directly.<div class="mbtn" id="bo-t">⬇ Download Excel template</div><div class="mnote">- or -</div><div class="mbtn d" id="bo-u">⬆ Upload my file</div><div class="mnote">Format needed: SKU column + Quantity column<br>Accepted: .xlsx, .xls, .csv</div>')},
+ {say:'First time? Download the template to see the format.',at:'#bo-t',wait:2400},
+ {say:'Click Upload and choose the customer\'s Excel file.',at:'#bo-u',act:()=>{$('#bo-u').textContent='customer_order.xlsx  ✓'},wait:1800},
+ {say:'The file has two columns: SKU and Quantity.',act:()=>modal('customer_order.xlsx','<table style="width:100%;border-collapse:collapse;font-size:11px"><tr style="background:#F3EDE0"><th style="padding:4px;text-align:left">SKU</th><th style="padding:4px">Quantity</th></tr><tr><td style="padding:4px">TTH-SNT-484</td><td align=center>2</td></tr><tr><td style="padding:4px">TTH-SNT-529</td><td align=center>6</td></tr><tr><td style="padding:4px">TTH-SNT-255</td><td align=center>3</td></tr><tr><td style="padding:4px">TTH-SNT-999</td><td align=center>1</td></tr></table>'),wait:2600},
+ {say:'The catalog adds what it finds and lists what it could not find (here TTH-SNT-999).',act:()=>{modal('Bulk upload result','<b>3 products added to your cart.</b><br><span style="color:#B03A2E">Not found: TTH-SNT-999</span><div class="mnote" style="text-align:left">Check the SKU spelling, or add it by hand in the cart (see lesson 7).</div>');addCart('TTH-SNT-484',2);addCart('TTH-SNT-529',6);addCart('TTH-SNT-255',3);renderCart()},wait:3000},
+ {say:'The cart opens with the products added.',act:()=>{closeModal();cartOpen(true)},wait:2400}]},
+
+{t:'Upload the customer\'s marked PDF',d:'The customer circled or ticked products in our PDF. We read the marks and fill the cart.',
+ tips:['Works with the Product List PDF we sent, with the customer\'s pen / circle / tick marks saved inside it.','It does NOT work with photos, screenshots or PDFs printed-to-PDF (flattened). Ask the customer to send the marked PDF file itself.','Quantity is 1 for every ticked product. Change it in the cart.','An 8-page PDF takes about 30 seconds. Always check the review screen before adding.'],
+ steps:[
+ {say:'Click Bulk Order.',at:'#m-bulk',act:()=>modal('Bulk <em style="color:#C7A653">Order</em>','<div class="mbtn d">⬆ Upload my file (Excel)</div><div class="mnote" style="margin-bottom:10px">- or -</div><div class="mbtn g" id="mk-u">🖍 Upload customer\'s marked PDF</div><div class="mnote">The Product List PDF we sent, with the pieces the customer circled or ticked. We read the marks and you review them before they go in the cart.</div>')},
+ {say:'Click Upload customer\'s marked PDF and choose the file the customer sent back.',at:'#mk-u',wait:1800},
+ {say:'Wait while the pages are read. This takes some seconds.',act:async(T,f)=>{modal('Reading marked PDF','Reading page <b id="mk-pg">1</b> of 8...<div class="prog"><i id="mk-pr"></i></div>');if(f||T===null){return}for(let i=1;i<=8;i++){const a=$('#mk-pg'),b=$('#mk-pr');if(a)a.textContent=i;if(b)b.style.width=(i*12.5)+'%';await sleep(380,T)}}},
+ {say:'Review screen: each card shows what the customer drew. Untick anything that is wrong.',act:()=>{modal('Marked products','Markup was found on 8 pages. <b>40 marked products.</b><div class="rv" style="margin-top:8px">'+[0,1,2,4,7,6].map(i=>'<div class="rc"><div class="t">'+tie(P[i].c)+'<span class="circ"></span></div><b>'+P[i].sku+'</b><br>Warehouse '+P[i].wh+' · Juhu '+P[i].ju+'</div>').join('')+'</div><div class="mbtn g" id="mk-add">Add 40 to cart</div>')},wait:3400},
+ {say:'Click Add to cart. Each ticked product goes in with quantity 1.',at:'#mk-add',act:()=>{closeModal();[0,1,2,4,7,6].forEach(i=>addCart(P[i].sku,1));renderCart();cartOpen(true)}},
+ {say:'Open the cart and change the quantities as the customer asked.',wait:2400}]},
+
+{t:'The cart: stock check and Add by SKU',d:'See warehouse and Juhu stock, add a SKU by code, add a manual SKU.',
+ tips:['Green = pick from warehouse. Amber = last pieces at Juhu. Red = short.','Customers never see warehouse / Juhu numbers - only staff do.','"Manual SKU" is for stock we physically have but Uniware does not show yet. It is saved only in your browser and marked "stock not checked".','Check the category and MRP carefully for a manual SKU - nothing verifies it.'],
+ steps:[
+ {say:'Click Order to open the cart.',at:'#m-order',act:()=>{addCart('TTH-SNT-484',2);addCart('TTH-SNT-241',1);addCart('TTH-SNT-256',2);renderCart();cartOpen(true)}},
+ {say:'The top strip counts how many products are in the warehouse, only at Juhu, or short.',at:'#c-strip',wait:2800},
+ {say:'Each product shows Warehouse and Juhu stock and a coloured pick line: green warehouse, amber last pieces at Juhu, red short.',at:'#oi-TTH-SNT-241',wait:3400},
+ {say:'To add by code, type the SKU in the ADD BY SKU CODE box.',at:'#as-code',act:(T,f)=>typeInto('#as-code-t','TTH-SNT-529',T,f)},
+ {say:'Set the quantity and click ADD.',at:'#as-go',act:()=>{addCart('TTH-SNT-529',3);renderCart();$('#as-code-t').textContent='e.g. TTH-SNT-484';$('#as-msg').innerHTML='<span style="color:#2D6A3E">Added <b>TTH-SNT-529</b> (Neckties, Rs 1,500) x 3.</span>'}},
+ {say:'If a SKU is not in the catalog, type it and click ADD. The manual box appears.',at:'#as-code',act:async(T,f)=>{await typeInto('#as-code-t','TTH-NEW-001',T,f);$('#as-msg').innerHTML='<span style="color:#B03A2E"><b>TTH-NEW-001</b> is not in the catalog.</span>';$('#as-man').classList.add('on')},wait:2400},
+ {say:'Choose the category and type the MRP, then click ADD MANUALLY.',at:'#as-mgo',act:()=>{$('#as-cat').textContent='Neckties';$('#as-mrp').textContent='1200';addCart('TTH-NEW-001',2,{manual:1,mrp:1200,c:'#8a8f98'});renderCart();$('#as-man').classList.remove('on');$('#as-code-t').textContent='e.g. TTH-SNT-484';$('#as-msg').innerHTML='<span style="color:#2D6A3E">Added <b>TTH-NEW-001</b> by hand. Stock is not checked for this one.</span>'}},
+ {say:'The manual SKU is in the cart and marked "stock not checked". Everything else comes automatically.',at:'#oi-TTH-NEW-001',wait:3200}]},
+
+{t:'Download the cart (PDF / Excel)',d:'A clean list of the order for checking, picking, or sending.',
+ tips:['Staff PDF/Excel include Warehouse, Juhu and "Pick from" columns. Customers get a simpler list.','File name of the PDF: TieHub_Order_List_date.pdf','Use it to check the order with the store team before confirming.'],
+ steps:[
+ {say:'Open the cart. Your products are listed with pictures.',act:()=>{addCart('TTH-SNT-484',2);addCart('TTH-SNT-529',6);addCart('TTH-SNT-241',1);renderCart();cartOpen(true)},wait:2200},
+ {say:'Click ⬇ PDF for a printable list with pictures, price, total and (for staff) where to pick from.',at:'#c-pdf',act:()=>toast('TieHub_Order_List_2026-12-28.pdf downloaded')},
+ {say:'Click ⬇ EXCEL for the same list as a spreadsheet.',at:'#c-xl',act:()=>toast('Excel downloaded')},
+ {say:'Click a picture in the cart to enlarge it - good for small designs.',at:'.th',act:()=>{$('#lb-sku').textContent='TTH-SNT-484';$('#lb-big').innerHTML=tie(P[0].c);$('#m-lb').classList.add('on')}},
+ {say:'Press Esc or ✕ to close the picture.',at:'#lb-x',act:()=>$('#m-lb').classList.remove('on')}]},
+
+{t:'Place the order',d:'Choose the customer, review, confirm. Orders split by category automatically.',
+ tips:['OLD = existing customer, pick from the list. NEW = first-time customer, fill GSTIN and details.','The order splits into one purchase order per category (Neckties, Cufflinks, ...) - each has its own PO number.','If a category stays in the cart after confirming, press Confirm again after a little while.','You can print or send each PO from its tab.'],
+ steps:[
+ {say:'The cart has Neckties and Cufflinks. Click Review & Confirm Order.',at:'#c-go',act:()=>{addCart('TTH-SNT-484',5);addCart('TTH-SNT-529',10);st.cart.push({sku:'BDF-128',qty:12,cat:'Cufflinks',mrp:700,wh:60,ju:2,c:'#8a8f98'});renderCart();cartOpen(true)},wait:2000},
+ {say:'Who is this order for? Choose OLD - Existing Customer and pick the shop (type the name, city or GSTIN).',act:()=>{cartOpen(false);modal('Who is this order for?','<div style="display:flex;gap:6px"><span class="chip on" style="padding:8px 12px">OLD — Existing Customer</span><span class="chip" style="padding:8px 12px">NEW — First-Time Customer</span></div><div class="fld" style="margin-top:10px">Sharma Fashions, Pune, 27AAAA...</div><div class="mnote" style="text-align:left">Details, discount and payment terms fill in by themselves. For NEW, type the GSTIN and the customer details.</div>')},wait:3600},
+ {say:'Check delivery days, customer PO number and remarks, then click Review & Confirm Order.',act:()=>{modal('Order summary','<b>Sharma Fashions</b> · 27 pcs · 3 SKUs<br>Neckties Rs 22,500 + Cufflinks Rs 8,400<div class="mnote" style="text-align:left;margin-top:8px">This order will be split into 2 purchase orders, one per category.</div><div class="mbtn d" id="oc-go">✓ Confirm Order</div>')},wait:2800},
+ {say:'Click Confirm Order.',at:'#oc-go',act:()=>{modal('Order placed','<div style="background:#FBF3DC;padding:8px;border-left:3px solid #C7A653"><b>Your order was split into 2 purchase orders, one per category.</b> Tap each one to view, print, or send it.</div><div class="pothumb"><span class="on">Neckties · TTH-2026-41873</span><span>Cufflinks · TTH-2026-41874</span></div><div class="mnote" style="text-align:left">PO number, items, totals and GST are on each tab.</div>')},wait:3200},
+ {say:'Each category has its own PO number. Tap a tab to view, print or send it.',at:'.pothumb span:nth-child(2)',act:()=>{const s=scr.querySelectorAll('.pothumb span');s[0].classList.remove('on');s[1].classList.add('on')},wait:2600}]},
+
+{t:'Upload any PDF → get a Flipbook link',d:'Turn a PDF into a page-flip link that opens without login.',
+ tips:['The customer opens the link with no login.','Pages are prepared once at upload, so viewing is fast.','Biggest file is about 35-60 MB - larger PDFs are refused.','Give a name you can find later. All your team\'s flipbooks are in the Dashboard → Flipbooks tab.'],
+ steps:[
+ {say:'In the catalog, click Upload PDF → Flipbook Link.',at:'#m-up',wait:1600},
+ {say:'Choose the PDF file from your computer or phone.',act:()=>modal('Choose a PDF','<div class="mbtn d">Summer_Neckties_Catalog.pdf · 14 MB</div>'),wait:2000},
+ {say:'Give the flipbook a name so you can find it later.',act:()=>modal('Name this flipbook','<div class="fld" style="font-size:12px">Summer Neckties - Sharma</div><div class="mbtn g">OK</div>'),wait:2400},
+ {say:'Wait while the pages are prepared. Do not close the tab.',act:async(T,f)=>{modal('Creating flipbook','Preparing page <b id="fb-pg">1</b> of 24...<div class="prog"><i id="fb-pr"></i></div>');if(f||T===null)return;for(let i=1;i<=8;i++){const a=$('#fb-pg'),b=$('#fb-pr');if(a)a.textContent=i*3;if(b)b.style.width=(i*12.5)+'%';await sleep(330,T)}}},
+ {say:'The link is ready. Copy it or send it on WhatsApp to the customer.',act:()=>{modal('Flipbook ready','<div class="fld" style="font-size:10px;word-break:break-all">https://thetiehub.github.io/tiehub-catalog/?flipbook=1AbC…</div><div class="mbtn d" id="fb-copy">Copy Link</div><div class="mbtn" style="background:#25D366;color:#fff;border:none">WhatsApp</div>')},wait:3000},
+ {say:'Later, find it again in Dashboard → Flipbooks.',at:'#fb-copy',act:()=>{closeModal();layer('L-dash');dashPanel(6)},wait:3000}]},
+
+{t:'Dashboard tabs: customers, follow-ups, payments',d:'A quick look at where the rest of your work lives.',
+ tips:['You only see the tabs the manager enabled for you.','Always update the status after a call: Contacted, Interested, Follow-up Required...','Your logins, shared catalogs, follow-ups and orders are recorded in the Activity Log.','Overdue follow-ups show in red - call them first.'],
+ steps:[
+ {say:'This is the Dashboard. Each tab is one part of your work.',act:()=>{layer('L-dash');dashPanel(0)},wait:2000},
+ {say:'Order Queue: orders and their status.',at:'#dt-0',act:()=>dashPanel(0),wait:2600},
+ {say:'My Customers: the shops assigned to you.',at:'#dt-1',act:()=>dashPanel(1),wait:2600},
+ {say:'Payments: record money received.',at:'#dt-2',act:()=>dashPanel(2),wait:2400},
+ {say:'Abandoned Carts: customers who did not finish. Call them.',at:'#dt-3',act:()=>dashPanel(3),wait:2400},
+ {say:'Add Customer: new buyer, with GST certificate upload.',at:'#dt-4',act:()=>dashPanel(4),wait:2400},
+ {say:'Visits & Follow-ups: log every enquiry and move it forward with the status dropdown.',at:'#dt-5',act:()=>dashPanel(5),wait:3600},
+ {say:'Flipbooks: all flipbook links, with Copy Link and WhatsApp.',at:'#dt-6',act:()=>dashPanel(6),wait:2600}]}
+];
+
+/* ===== translations: Hinglish (hn) and Hindi (hi). Screen button names stay in English because the real catalog is in English. ===== */
+const TR={
+hn:{
+ ui:{sub:"B2B Catalog · Staff Training",all:"▶ Saare lessons chalayein",print:"🖨 Quick card print karein",nav:"Lessons - kholne ke liye click karein",back:"⏮ Peeche",pause:"⏸ Roken",play:"▶ Chalayein",next:"Aage ⏭",replay:"↺ Phir se",speed:"Speed",steps:"Steps (kisi step par click karke wahan jaayein)",rem:"Yaad rakhein",lesson:"Lesson",done:"Lesson poora hua ✔",nextl:"Agla:",fin:"Aapne saare lessons poore kar liye.",
+  qt:"Quick card: har button kya karta hai",qh:["Kahan","Button","Kya karta hai"],gt:"Achchhi aadatein"},
+ les:[
+ {t:"Sign in karein aur catalog kholein",d:"Pehle steps: login, dashboard, aur kitne din signed in rehte hain.",
+  tips:["Sirf apna khud ka username aur password use karein. Kisi ko na dein.","Same phone ya computer par employees 30 din tak signed in rehte hain.","Shared computer par: Back to Dashboard → Sign Out zaroor karein.","Tip: Chrome mein site ko phone ke home screen par add kar sakte hain, app ki tarah khulegi."],
+  steps:["Chrome mein catalog ka link kholiye. Aapko Welcome Back screen dikhegi.","Apna khud ka username type kijiye.","Apna khud ka password type kijiye. Ye dots (•) mein dikhta hai.","SIGN IN par click kijiye.","Ye aapka Dashboard hai. Aapko kaun-kaun se tabs dikhenge, ye manager ki di hui permission par depend karta hai.","Product catalog kholne ke liye Browse Catalog par click kijiye.","Wapas jaane ke liye Dashboard par click kijiye. Sign Out Dashboard screen par hota hai. Is device par aap 30 din tak signed in rehte hain."]},
+ {t:"Products dhoondhein",d:"SKU search, categories aur filters, location ke hisaab se stock, picture zoom.",
+  tips:["Search mein SKU ka sirf ek hissa bhi chalta hai.","Final Group, last bought aur incoming stock sirf staff ke liye hain. Customer ko mat dikhayein.","All locations se tay hota hai ki stock kin stores ka ginna hai.","Picture par click karke bada dekhein. Esc se band hota hai."],
+  steps:["Aap catalog mein hain. SKU dhoondhne ke liye search box use kijiye.","SKU type kijiye. Screen par sirf wahi product rahega.","Saare products dobara dekhne ke liye box saaf kijiye.","Upar ke menu se category chuniye, jaise Neckties.","Left ke filters use kijiye. Sirf A products dekhne ke liye Final Group A tick kijiye.","Har product ke neeche staff line: Group, Warehouse stock aur Juhu stock. Ye sirf hamare liye hai, customer ke liye nahi.","Stock kis store ka ginna hai ye chunne ke liye All locations kholiye.","Amrut Niwas (warehouse) tick kijiye. Ab sirf warehouse mein available products bachenge.","Product ki picture par click karke use bada kijiye.","Zoom in ke liye + dabayein (mouse wheel ya phone par pinch bhi chalta hai). Drag karke hilayein.","Band karne ke liye ✕ dabayein ya Esc dabayein."]},
+ {t:"Products select karein (tick aur Select all)",d:"Jo products download ya send karne hain wahi chuniye.",
+  tips:["Select all current view ke saare products tick karta hai - saare pages, sirf dikhne wale 80 nahi.","Jo card nahi chahiye use untick kar dein.","Agar kuch tick nahi kiya, to Download / WhatsApp screen par dikhne wale sab products use karte hain.","Category ya filter badalne par bhi aapke ticks bane rehte hain."],
+  steps:["Har product ke upar-left corner mein ek chhota tick box hota hai.","Product select karne ke liye tick box par click kijiye.","Do aur tick kijiye. Bar mein dikhta hai kitne selected hain.","Is view ke saare products chahiye? Select all par click kijiye.","Ab 509 selected dikh raha hai - saare pages. Jo products nahi chahiye unhe untick kijiye.","Ab 507 selected hain. Clear se saare ticks hat jaate hain."]},
+ {t:"Download aur share (PDF, Excel, Flipbook, WhatsApp)",d:"Selected products customer ko bhejein.",
+  tips:["PDF = pictures wala print hone layak catalog. Flipbook = page-flip online catalog link.","Excel mein SKU, category, MRP aur stock hota hai, aapke apne kaam ke liye.","PDF aur Flipbook ke liye Products per page (1 se 5) chuniye: 1 per page mein badi picture aur description aata hai.","WhatsApp us view ka catalog link ke saath message khol deta hai jo aap dekh rahe hain."],
+  steps:["Pehle wo products tick kijiye jo bhejne hain.","Download par click kijiye.","Excel aapke apne use ke liye sheet deta hai. PDF print hone layak catalog deta hai. Flipbook page-flip link deta hai. PDF chuniye.","Create par click kijiye. 3 ticked products ka PDF ban kar download ho jaata hai.","WhatsApp us view ka catalog link ke saath message shuru kar deta hai jo aap dekh rahe hain.","Ho gaya. PDF ya link customer ko bhej dijiye."]},
+ {t:"Customer ka Excel upload karein (Bulk Order)",d:"Ek saath bahut saare SKU cart mein daalein.",
+  tips:["File mein do columns chahiye: SKU aur Quantity (.xlsx, .xls ya .csv).","Pehli baar? Example file ke liye Download template par click kijiye.","Jo SKU nahi mile ya stock mein nahi hain, upload ke baad unki list dikhti hai - use zaroor check karein.","Upload ke baad cart apne aap khul jaata hai."],
+  steps:["Bulk Order par click kijiye.","Pehli baar? Format dekhne ke liye template download kijiye.","Upload par click karke customer ki Excel file chuniye.","File mein do columns hain: SKU aur Quantity.","Catalog jo mila use add karta hai aur jo nahi mila uski list deta hai (yahan TTH-SNT-999).","Cart khulta hai aur products add ho chuke hote hain."]},
+ {t:"Customer ka marked PDF upload karein",d:"Customer ne hamare PDF mein circle ya tick kiye hain. Hum marks padhkar cart bhar dete hain.",
+  tips:["Ye hamare bheje hue Product List PDF par chalta hai, jisme customer ke pen / circle / tick marks save ho.","Photo, screenshot ya print-to-PDF (flatten ki hui) file par ye NAHI chalta. Customer se marked PDF file hi mangwayein.","Har ticked product ki quantity 1 hoti hai. Cart mein badal lein.","8 page ke PDF mein lagbhag 30 second lagte hain. Add karne se pehle review screen zaroor dekhein."],
+  steps:["Bulk Order par click kijiye.","Upload customer's marked PDF par click kijiye aur customer ki wapas bheji hui file chuniye.","Pages padhe jaa rahe hain, kuch second ruk jaayein.","Review screen: har card mein dikhta hai customer ne kya draw kiya. Jo galat ho use untick kijiye.","Add to cart par click kijiye. Har ticked product quantity 1 ke saath cart mein jaata hai.","Cart kholiye aur customer ke kehne ke hisaab se quantity badaliye."]},
+ {t:"Cart: stock check aur Add by SKU",d:"Warehouse aur Juhu stock dekhein, SKU code se add karein, manual SKU add karein.",
+  tips:["Green = warehouse se pick karein. Amber = Juhu mein last pieces. Red = kam hai.","Customer ko warehouse / Juhu ke numbers kabhi nahi dikhte - sirf staff ko dikhte hain.","Manual SKU un products ke liye hai jo hamare paas physically hain par Uniware mein abhi nahi dikh rahe. Ye sirf aapke browser mein save hota hai aur stock not checked likha aata hai.","Manual SKU ki category aur MRP dhyan se daalein - kuch bhi ise verify nahi karta."],
+  steps:["Cart kholne ke liye Order par click kijiye.","Upar ki strip batati hai kitne products warehouse mein hain, kitne sirf Juhu mein, aur kitne kam hain.","Har product mein Warehouse aur Juhu stock aur rang wali pick line dikhti hai: green warehouse, amber Juhu ke last pieces, red kam.","Code se add karne ke liye ADD BY SKU CODE box mein SKU type kijiye.","Quantity daaliye aur ADD par click kijiye.","Agar SKU catalog mein nahi hai, to type karke ADD dabayein. Manual box aa jaata hai.","Category chuniye aur MRP type kijiye, phir ADD MANUALLY dabayein.","Manual SKU cart mein aa gaya aur stock not checked likha hai. Baaki sab apne aap aata hai."]},
+ {t:"Cart download karein (PDF / Excel)",d:"Order ki saaf list: check karne, pick karne ya bhejne ke liye.",
+  tips:["Staff wale PDF/Excel mein Warehouse, Juhu aur Pick from columns hote hain. Customer ko simple list milti hai.","PDF ka file name: TieHub_Order_List_date.pdf","Confirm karne se pehle store team ke saath order check karne ke liye use karein."],
+  steps:["Cart kholiye. Aapke products pictures ke saath dikhte hain.","⬇ PDF par click kijiye: pictures, price, total aur (staff ke liye) kahan se pick karna hai, sab ke saath print layak list.","⬇ EXCEL par click kijiye: wahi list spreadsheet mein.","Cart mein kisi picture par click karke bada kijiye - chhote designs ke liye achchha hai.","Picture band karne ke liye Esc ya ✕ dabayein."]},
+ {t:"Order place karein",d:"Customer chuniye, review karein, confirm karein. Order category ke hisaab se apne aap bat jaata hai.",
+  tips:["OLD = purana customer, list se chuniye. NEW = pehli baar ka customer, GSTIN aur details bhariye.","Order category ke hisaab se alag purchase order mein bat jaata hai (Neckties, Cufflinks, ...) - har ek ka apna PO number hota hai.","Confirm ke baad agar koi category cart mein reh jaaye, to thodi der baad Confirm phir dabayein.","Har PO ko uske tab se print ya send kar sakte hain."],
+  steps:["Cart mein Neckties aur Cufflinks hain. Review & Confirm Order par click kijiye.","Ye order kis ke liye hai? OLD - Existing Customer chuniye aur shop chuniye (naam, city ya GSTIN type kijiye).","Delivery days, customer PO number aur remarks check kijiye, phir Review & Confirm Order dabayein.","Confirm Order par click kijiye.","Har category ka apna PO number hai. Dekhne, print ya send karne ke liye tab par click kijiye."]},
+ {t:"Koi bhi PDF upload karke Flipbook link banayein",d:"PDF ko page-flip link mein badlein jo bina login ke khulta hai.",
+  tips:["Customer link bina login ke kholta hai.","Pages upload ke time ek baar taiyaar hote hain, isliye dekhna tez hota hai.","Sabse badi file lagbhag 35-60 MB hai - isse badi PDF nahi chalti.","Aisa naam dein jo baad mein mil jaaye. Team ke saare flipbooks Dashboard → Flipbooks tab mein hain."],
+  steps:["Catalog mein Upload PDF → Flipbook Link par click kijiye.","Apne computer ya phone se PDF file chuniye.","Flipbook ko ek naam dijiye taaki baad mein mil sake.","Pages taiyaar hone tak ruk jaayein. Tab band mat kijiye.","Link taiyaar hai. Use copy kijiye ya customer ko WhatsApp par bhej dijiye.","Baad mein ise Dashboard → Flipbooks mein dobara dekh sakte hain."]},
+ {t:"Dashboard tabs: customers, follow-ups, payments",d:"Aapka baaki kaam kahan hai, uski ek jhalak.",
+  tips:["Aapko sirf wahi tabs dikhte hain jo manager ne aapke liye on kiye hain.","Call ke baad status zaroor update karein: Contacted, Interested, Follow-up Required...","Aapke login, share kiye catalog, follow-ups aur orders Activity Log mein record hote hain.","Overdue follow-ups red mein dikhte hain - pehle unhe call karein."],
+  steps:["Ye Dashboard hai. Har tab aapke kaam ka ek hissa hai.","Order Queue: orders aur unka status.","My Customers: aapko diye gaye shops.","Payments: mila hua paisa record karein.","Abandoned Carts: jinhone cart poora nahi kiya. Unhe call karein.","Add Customer: naya buyer, GST certificate upload ke saath.","Visits & Follow-ups: har enquiry log karein aur status dropdown se use aage badhayein.","Flipbooks: saare flipbook links, Copy Link aur WhatsApp ke saath."]}
+ ],
+ quick:[["Dashboard","🛍 Browse Catalog","Product catalog kholta hai. Back to Dashboard se wapas aate hain."],["Catalog top","Search box","SKU (ya uska ek hissa) type karke product dhoondhein."],["Catalog top","🛒 Order","Aapka cart kholta hai. Number batata hai cart mein kitne pieces hain."],["Toolbar","☐ Select all (N)","Current view ke saare products (saare pages) tick karta hai. Jo nahi chahiye unhe untick karein."],["Toolbar","All locations ▾","Kis store ka stock ginna hai chuniye (warehouse Amrut Niwas, Juhu, Kala Ghoda, Chennai). Sirf staff ke liye."],["Toolbar","📱 WhatsApp","Jo view aap dekh rahe hain uske catalog link ke saath WhatsApp message shuru karta hai."],["Toolbar","⬇ Download ▾","Ticked products (ya kuch tick nahi to screen par dikhne wale sab) ka Excel, PDF ya Flipbook."],["Toolbar","⬆ Bulk Order","Ek saath bahut products add karein: customer ki Excel (SKU + Quantity) ya customer ka marked PDF upload karein."],["Toolbar","⬆ Upload PDF → Flipbook Link","Kisi bhi PDF ko page-flip link banata hai jo customer bina login ke khol sakta hai."],["Cart","ADD BY SKU CODE","SKU aur quantity type karein. Catalog mein na ho to hath se add karein (category + MRP): stock not checked likha aayega."],["Cart","⬇ PDF / ⬇ EXCEL","Cart ki list download karta hai: pictures, price, aur (staff ke liye) warehouse / Juhu stock aur kahan se pick karna hai."],["Cart","Review & Confirm Order →","Order kis ke liye hai bhariye, check karein, phir ✓ Confirm Order. Har category ka alag purchase order banta hai."],["Koi bhi picture","Picture par click","Badi picture + / − zoom ke saath khulti hai. Esc se band hoti hai."]],
+ habits:[["Password","Sirf apna login use karein. Kisi ko na dein. Shared computer par hamesha Sign Out karein."],["Staff-only lines","Final Group, last bought, incoming stock aur warehouse / Juhu numbers sirf hamari team ke liye hain. Inke screenshot customer ko na bhejein."],["Confirm se pehle","Customer, quantity aur cart ki pick lines check karein (green = warehouse, amber = Juhu ke last pieces, red = kam)."],["Kuch fail ho","Ctrl + Shift + R se refresh karein, dobara sign in karein, aur manager ko exact step aur dikha hua message bataiye."]]
+},
+hi:{
+ ui:{sub:"B2B कैटलॉग · स्टाफ ट्रेनिंग",all:"▶ सारे लेसन चलाएँ",print:"🖨 क्विक कार्ड प्रिंट करें",nav:"लेसन - खोलने के लिए क्लिक करें",back:"⏮ पीछे",pause:"⏸ रोकें",play:"▶ चलाएँ",next:"आगे ⏭",replay:"↺ फिर से",speed:"स्पीड",steps:"स्टेप्स (किसी स्टेप पर क्लिक करके वहाँ जाएँ)",rem:"याद रखें",lesson:"लेसन",done:"लेसन पूरा हुआ ✔",nextl:"अगला:",fin:"आपने सारे लेसन पूरे कर लिए।",
+  qt:"क्विक कार्ड: हर बटन क्या करता है",qh:["कहाँ","बटन","क्या करता है"],gt:"अच्छी आदतें"},
+ les:[
+ {t:"साइन इन करें और कैटलॉग खोलें",d:"पहले स्टेप: लॉगिन, डैशबोर्ड, और कितने दिन साइन इन रहते हैं।",
+  tips:["सिर्फ अपना खुद का username और password इस्तेमाल करें। किसी को न दें।","उसी फोन या कंप्यूटर पर कर्मचारी 30 दिन तक साइन इन रहते हैं।","शेयर्ड कंप्यूटर पर: Back to Dashboard → Sign Out ज़रूर करें।","टिप: Chrome में साइट को फोन की होम स्क्रीन पर जोड़ सकते हैं, यह ऐप की तरह खुलेगी।"],
+  steps:["Chrome में कैटलॉग का लिंक खोलिए। आपको Welcome Back स्क्रीन दिखेगी।","अपना खुद का username टाइप कीजिए।","अपना खुद का password टाइप कीजिए। यह dots (•) में दिखता है।","SIGN IN पर क्लिक कीजिए।","यह आपका Dashboard है। आपको कौन-से tabs दिखेंगे, यह मैनेजर की दी हुई permission पर निर्भर करता है।","प्रोडक्ट कैटलॉग खोलने के लिए Browse Catalog पर क्लिक कीजिए।","वापस जाने के लिए Dashboard पर क्लिक कीजिए। Sign Out Dashboard स्क्रीन पर होता है। इस डिवाइस पर आप 30 दिन तक साइन इन रहते हैं।"]},
+ {t:"प्रोडक्ट ढूँढें",d:"SKU सर्च, कैटेगरी और फ़िल्टर, लोकेशन के हिसाब से स्टॉक, पिक्चर ज़ूम।",
+  tips:["सर्च में SKU का सिर्फ एक हिस्सा भी चलता है।","Final Group, last bought और incoming stock सिर्फ स्टाफ के लिए हैं। कस्टमर को न दिखाएँ।","All locations से तय होता है कि स्टॉक किन स्टोर का गिनना है।","पिक्चर पर क्लिक करके बड़ा देखें। Esc से बंद होता है।"],
+  steps:["आप कैटलॉग में हैं। SKU ढूँढने के लिए सर्च बॉक्स इस्तेमाल कीजिए।","SKU टाइप कीजिए। स्क्रीन पर सिर्फ वही प्रोडक्ट रहेगा।","सारे प्रोडक्ट दोबारा देखने के लिए बॉक्स साफ़ कीजिए।","ऊपर के मेन्यू से कैटेगरी चुनिए, जैसे Neckties।","बाईं तरफ के फ़िल्टर इस्तेमाल कीजिए। सिर्फ A प्रोडक्ट देखने के लिए Final Group A टिक कीजिए।","हर प्रोडक्ट के नीचे स्टाफ लाइन: Group, Warehouse स्टॉक और Juhu स्टॉक। यह सिर्फ हमारे लिए है, कस्टमर के लिए नहीं।","स्टॉक किस स्टोर का गिनना है यह चुनने के लिए All locations खोलिए।","Amrut Niwas (वेयरहाउस) टिक कीजिए। अब सिर्फ वेयरहाउस में उपलब्ध प्रोडक्ट बचेंगे।","प्रोडक्ट की पिक्चर पर क्लिक करके उसे बड़ा कीजिए।","ज़ूम इन के लिए + दबाएँ (माउस व्हील या फोन पर पिंच भी चलता है)। ड्रैग करके हिलाएँ।","बंद करने के लिए ✕ दबाएँ या Esc दबाएँ।"]},
+ {t:"प्रोडक्ट सेलेक्ट करें (टिक और Select all)",d:"जो प्रोडक्ट डाउनलोड या भेजने हैं, वही चुनिए।",
+  tips:["Select all मौजूदा व्यू के सारे प्रोडक्ट टिक करता है - सारे पेज, सिर्फ दिखने वाले 80 नहीं।","जो कार्ड नहीं चाहिए उसे untick कर दें।","अगर कुछ भी टिक नहीं किया, तो Download / WhatsApp स्क्रीन पर दिखने वाले सब प्रोडक्ट इस्तेमाल करते हैं।","कैटेगरी या फ़िल्टर बदलने पर भी आपके टिक बने रहते हैं।"],
+  steps:["हर प्रोडक्ट के ऊपर-बाएँ कोने में एक छोटा टिक बॉक्स होता है।","प्रोडक्ट सेलेक्ट करने के लिए टिक बॉक्स पर क्लिक कीजिए।","दो और टिक कीजिए। बार में दिखता है कितने सेलेक्ट हैं।","इस व्यू के सारे प्रोडक्ट चाहिए? Select all पर क्लिक कीजिए।","अब 509 selected दिख रहा है - सारे पेज। जो प्रोडक्ट नहीं चाहिए उन्हें untick कीजिए।","अब 507 selected हैं। Clear से सारे टिक हट जाते हैं।"]},
+ {t:"डाउनलोड और शेयर (PDF, Excel, Flipbook, WhatsApp)",d:"चुने हुए प्रोडक्ट कस्टमर को भेजें।",
+  tips:["PDF = पिक्चर वाला प्रिंट योग्य कैटलॉग। Flipbook = पेज-फ्लिप ऑनलाइन कैटलॉग लिंक।","Excel में SKU, कैटेगरी, MRP और स्टॉक होता है, आपके अपने काम के लिए।","PDF और Flipbook के लिए Products per page (1 से 5) चुनिए: 1 per page में बड़ी पिक्चर और डिस्क्रिप्शन आता है।","WhatsApp उस व्यू का कैटलॉग लिंक के साथ मैसेज खोल देता है जो आप देख रहे हैं।"],
+  steps:["पहले वे प्रोडक्ट टिक कीजिए जो भेजने हैं।","Download पर क्लिक कीजिए।","Excel आपके अपने इस्तेमाल के लिए शीट देता है। PDF प्रिंट योग्य कैटलॉग देता है। Flipbook पेज-फ्लिप लिंक देता है। PDF चुनिए।","Create पर क्लिक कीजिए। 3 टिक किए प्रोडक्ट का PDF बनकर डाउनलोड हो जाता है।","WhatsApp उस व्यू का कैटलॉग लिंक के साथ मैसेज शुरू कर देता है जो आप देख रहे हैं।","हो गया। PDF या लिंक कस्टमर को भेज दीजिए।"]},
+ {t:"कस्टमर की Excel अपलोड करें (Bulk Order)",d:"एक साथ बहुत सारे SKU कार्ट में डालें।",
+  tips:["फ़ाइल में दो कॉलम चाहिए: SKU और Quantity (.xlsx, .xls या .csv)।","पहली बार? उदाहरण फ़ाइल के लिए Download template पर क्लिक कीजिए।","जो SKU नहीं मिले या स्टॉक में नहीं हैं, अपलोड के बाद उनकी लिस्ट दिखती है - उसे ज़रूर चेक करें।","अपलोड के बाद कार्ट अपने आप खुल जाता है।"],
+  steps:["Bulk Order पर क्लिक कीजिए।","पहली बार? फ़ॉर्मेट देखने के लिए टेम्पलेट डाउनलोड कीजिए।","Upload पर क्लिक करके कस्टमर की Excel फ़ाइल चुनिए।","फ़ाइल में दो कॉलम हैं: SKU और Quantity।","कैटलॉग जो मिला उसे जोड़ता है और जो नहीं मिला उसकी लिस्ट देता है (यहाँ TTH-SNT-999)।","कार्ट खुलता है और प्रोडक्ट जुड़ चुके होते हैं।"]},
+ {t:"कस्टमर का marked PDF अपलोड करें",d:"कस्टमर ने हमारे PDF में सर्कल या टिक किए हैं। हम मार्क पढ़कर कार्ट भर देते हैं।",
+  tips:["यह हमारे भेजे हुए Product List PDF पर चलता है, जिसमें कस्टमर के पेन / सर्कल / टिक मार्क सेव हों।","फोटो, स्क्रीनशॉट या print-to-PDF (फ़्लैट की हुई) फ़ाइल पर यह नहीं चलता। कस्टमर से marked PDF फ़ाइल ही मँगवाएँ।","हर टिक किए प्रोडक्ट की quantity 1 होती है। कार्ट में बदल लें।","8 पेज के PDF में लगभग 30 सेकंड लगते हैं। जोड़ने से पहले review स्क्रीन ज़रूर देखें।"],
+  steps:["Bulk Order पर क्लिक कीजिए।","Upload customer's marked PDF पर क्लिक कीजिए और कस्टमर की वापस भेजी फ़ाइल चुनिए।","पेज पढ़े जा रहे हैं, कुछ सेकंड रुकिए।","Review स्क्रीन: हर कार्ड में दिखता है कस्टमर ने क्या बनाया। जो गलत हो उसे untick कीजिए।","Add to cart पर क्लिक कीजिए। हर टिक किया प्रोडक्ट quantity 1 के साथ कार्ट में जाता है।","कार्ट खोलिए और कस्टमर के कहे अनुसार quantity बदलिए।"]},
+ {t:"कार्ट: स्टॉक चेक और Add by SKU",d:"Warehouse और Juhu स्टॉक देखें, SKU कोड से जोड़ें, manual SKU जोड़ें।",
+  tips:["Green = वेयरहाउस से पिक करें। Amber = Juhu में आख़िरी पीस। Red = कम है।","कस्टमर को वेयरहाउस / Juhu के नंबर कभी नहीं दिखते - सिर्फ स्टाफ को दिखते हैं।","Manual SKU उन प्रोडक्ट के लिए है जो हमारे पास असल में हैं पर Uniware में अभी नहीं दिख रहे। यह सिर्फ आपके ब्राउज़र में सेव होता है और stock not checked लिखा आता है।","Manual SKU की कैटेगरी और MRP ध्यान से डालें - कुछ भी इसे वेरिफ़ाई नहीं करता।"],
+  steps:["कार्ट खोलने के लिए Order पर क्लिक कीजिए।","ऊपर की पट्टी बताती है कितने प्रोडक्ट वेयरहाउस में हैं, कितने सिर्फ Juhu में, और कितने कम हैं।","हर प्रोडक्ट में Warehouse और Juhu स्टॉक और रंगीन पिक लाइन दिखती है: green वेयरहाउस, amber Juhu के आख़िरी पीस, red कम।","कोड से जोड़ने के लिए ADD BY SKU CODE बॉक्स में SKU टाइप कीजिए।","Quantity डालिए और ADD पर क्लिक कीजिए।","अगर SKU कैटलॉग में नहीं है, तो टाइप करके ADD दबाएँ। Manual बॉक्स आ जाता है।","कैटेगरी चुनिए और MRP टाइप कीजिए, फिर ADD MANUALLY दबाएँ।","Manual SKU कार्ट में आ गया और stock not checked लिखा है। बाकी सब अपने आप आता है।"]},
+ {t:"कार्ट डाउनलोड करें (PDF / Excel)",d:"ऑर्डर की साफ़ लिस्ट: चेक करने, पिक करने या भेजने के लिए।",
+  tips:["स्टाफ वाले PDF/Excel में Warehouse, Juhu और Pick from कॉलम होते हैं। कस्टमर को सिंपल लिस्ट मिलती है।","PDF का फ़ाइल नाम: TieHub_Order_List_date.pdf","कन्फ़र्म करने से पहले स्टोर टीम के साथ ऑर्डर चेक करने के लिए इस्तेमाल करें।"],
+  steps:["कार्ट खोलिए। आपके प्रोडक्ट पिक्चर के साथ दिखते हैं।","⬇ PDF पर क्लिक कीजिए: पिक्चर, प्राइस, टोटल और (स्टाफ के लिए) कहाँ से पिक करना है, सब के साथ प्रिंट योग्य लिस्ट।","⬇ EXCEL पर क्लिक कीजिए: वही लिस्ट स्प्रेडशीट में।","कार्ट में किसी पिक्चर पर क्लिक करके बड़ा कीजिए - छोटे डिज़ाइन के लिए अच्छा है।","पिक्चर बंद करने के लिए Esc या ✕ दबाएँ।"]},
+ {t:"ऑर्डर प्लेस करें",d:"कस्टमर चुनिए, रिव्यू करें, कन्फ़र्म करें। ऑर्डर कैटेगरी के हिसाब से अपने आप बँट जाता है।",
+  tips:["OLD = पुराना कस्टमर, लिस्ट से चुनिए। NEW = पहली बार का कस्टमर, GSTIN और डिटेल भरिए।","ऑर्डर कैटेगरी के हिसाब से अलग purchase order में बँट जाता है (Neckties, Cufflinks, ...) - हर एक का अपना PO नंबर होता है।","कन्फ़र्म के बाद अगर कोई कैटेगरी कार्ट में रह जाए, तो थोड़ी देर बाद Confirm फिर दबाएँ।","हर PO को उसके tab से प्रिंट या सेंड कर सकते हैं।"],
+  steps:["कार्ट में Neckties और Cufflinks हैं। Review & Confirm Order पर क्लिक कीजिए।","यह ऑर्डर किसके लिए है? OLD - Existing Customer चुनिए और शॉप चुनिए (नाम, शहर या GSTIN टाइप कीजिए)।","डिलीवरी के दिन, कस्टमर PO नंबर और रिमार्क्स चेक कीजिए, फिर Review & Confirm Order दबाएँ।","Confirm Order पर क्लिक कीजिए।","हर कैटेगरी का अपना PO नंबर है। देखने, प्रिंट या सेंड करने के लिए tab पर क्लिक कीजिए।"]},
+ {t:"कोई भी PDF अपलोड करके Flipbook लिंक बनाएँ",d:"PDF को पेज-फ्लिप लिंक में बदलें जो बिना लॉगिन के खुलता है।",
+  tips:["कस्टमर लिंक बिना लॉगिन के खोलता है।","पेज अपलोड के समय एक बार तैयार होते हैं, इसलिए देखना तेज़ होता है।","सबसे बड़ी फ़ाइल लगभग 35-60 MB है - इससे बड़े PDF नहीं चलते।","ऐसा नाम दें जो बाद में मिल जाए। टीम के सारे flipbooks Dashboard → Flipbooks tab में हैं।"],
+  steps:["कैटलॉग में Upload PDF → Flipbook Link पर क्लिक कीजिए।","अपने कंप्यूटर या फोन से PDF फ़ाइल चुनिए।","फ्लिपबुक को एक नाम दीजिए ताकि बाद में मिल सके।","पेज तैयार होने तक रुकिए। टैब बंद मत कीजिए।","लिंक तैयार है। उसे कॉपी कीजिए या कस्टमर को WhatsApp पर भेज दीजिए।","बाद में इसे Dashboard → Flipbooks में फिर से देख सकते हैं।"]},
+ {t:"Dashboard tabs: कस्टमर, फॉलो-अप, पेमेंट",d:"आपका बाकी काम कहाँ है, इसकी एक झलक।",
+  tips:["आपको सिर्फ वही tabs दिखते हैं जो मैनेजर ने आपके लिए चालू किए हैं।","कॉल के बाद स्टेटस ज़रूर अपडेट करें: Contacted, Interested, Follow-up Required...","आपके लॉगिन, शेयर किए कैटलॉग, फॉलो-अप और ऑर्डर Activity Log में रिकॉर्ड होते हैं।","Overdue फॉलो-अप red में दिखते हैं - पहले उन्हें कॉल करें।"],
+  steps:["यह Dashboard है। हर tab आपके काम का एक हिस्सा है।","Order Queue: ऑर्डर और उनका स्टेटस।","My Customers: आपको दिए गए शॉप।","Payments: मिला हुआ पैसा रिकॉर्ड करें।","Abandoned Carts: जिन्होंने कार्ट पूरा नहीं किया। उन्हें कॉल करें।","Add Customer: नया बायर, GST सर्टिफ़िकेट अपलोड के साथ।","Visits & Follow-ups: हर enquiry लॉग करें और status dropdown से उसे आगे बढ़ाएँ।","Flipbooks: सारे flipbook लिंक, Copy Link और WhatsApp के साथ।"]}
+ ],
+ quick:[["Dashboard","🛍 Browse Catalog","प्रोडक्ट कैटलॉग खोलता है। Back to Dashboard से वापस आते हैं।"],["Catalog top","Search box","SKU (या उसका एक हिस्सा) टाइप करके प्रोडक्ट ढूँढें।"],["Catalog top","🛒 Order","आपका कार्ट खोलता है। नंबर बताता है कार्ट में कितने पीस हैं।"],["Toolbar","☐ Select all (N)","मौजूदा व्यू के सारे प्रोडक्ट (सारे पेज) टिक करता है। जो नहीं चाहिए उन्हें untick करें।"],["Toolbar","All locations ▾","किस स्टोर का स्टॉक गिनना है चुनिए (वेयरहाउस Amrut Niwas, Juhu, Kala Ghoda, Chennai)। सिर्फ स्टाफ के लिए।"],["Toolbar","📱 WhatsApp","जो व्यू आप देख रहे हैं उसके कैटलॉग लिंक के साथ WhatsApp मैसेज शुरू करता है।"],["Toolbar","⬇ Download ▾","टिक किए प्रोडक्ट (या कुछ टिक नहीं तो स्क्रीन पर दिखने वाले सब) का Excel, PDF या Flipbook।"],["Toolbar","⬆ Bulk Order","एक साथ बहुत प्रोडक्ट जोड़ें: कस्टमर की Excel (SKU + Quantity) या कस्टमर का marked PDF अपलोड करें।"],["Toolbar","⬆ Upload PDF → Flipbook Link","किसी भी PDF को पेज-फ्लिप लिंक बनाता है जो कस्टमर बिना लॉगिन के खोल सकता है।"],["Cart","ADD BY SKU CODE","SKU और quantity टाइप करें। कैटलॉग में न हो तो हाथ से जोड़ें (कैटेगरी + MRP): stock not checked लिखा आएगा।"],["Cart","⬇ PDF / ⬇ EXCEL","कार्ट की लिस्ट डाउनलोड करता है: पिक्चर, प्राइस, और (स्टाफ के लिए) warehouse / Juhu स्टॉक और कहाँ से पिक करना है।"],["Cart","Review & Confirm Order →","ऑर्डर किसके लिए है भरें, चेक करें, फिर ✓ Confirm Order। हर कैटेगरी का अलग purchase order बनता है।"],["कोई भी पिक्चर","पिक्चर पर क्लिक","बड़ी पिक्चर + / − ज़ूम के साथ खुलती है। Esc से बंद होती है।"]],
+ habits:[["पासवर्ड","सिर्फ अपना लॉगिन इस्तेमाल करें। किसी को न दें। शेयर्ड कंप्यूटर पर हमेशा Sign Out करें।"],["सिर्फ-स्टाफ लाइनें","Final Group, last bought, incoming stock और warehouse / Juhu नंबर सिर्फ हमारी टीम के लिए हैं। इनके स्क्रीनशॉट कस्टमर को न भेजें।"],["कन्फ़र्म से पहले","कस्टमर, quantity और कार्ट की पिक लाइनें चेक करें (green = वेयरहाउस, amber = Juhu के आख़िरी पीस, red = कम)।"],["कुछ फ़ेल हो","Ctrl + Shift + R से रिफ़्रेश करें, दोबारा साइन इन करें, और मैनेजर को सही स्टेप और दिखा हुआ मैसेज बताइए।"]]
+}};
+
+TR.en={ui:{"sub": "B2B Catalog · Staff Training", "all": "▶ Play all lessons", "print": "🖨 Print quick card", "nav": "Lessons - click one to play", "back": "⏮ Back", "pause": "⏸ Pause", "play": "▶ Play", "next": "Next ⏭", "replay": "↺ Replay", "speed": "Speed", "steps": "Steps in words (click a step to jump)", "rem": "Remember", "lesson": "Lesson", "done": "Lesson complete ✔", "nextl": "Next:", "fin": "You have finished all lessons.", "qt": "Quick card: what every button does", "qh": ["Where", "Button", "What it does"], "gt": "Good habits"},quick:[["Dashboard", "🛍 Browse Catalog", "Opens the product catalog. \"Back to Dashboard\" brings you back."], ["Catalog top", "Search box", "Type a SKU (or part of it) to find a product."], ["Catalog top", "🛒 Order", "Opens your cart. The number is how many pieces are in it."], ["Toolbar", "☐ Select all (N)", "Ticks every product in the current view (all pages). Untick the ones you do not want."], ["Toolbar", "All locations ▾", "Choose which store stock to count (warehouse Amrut Niwas, Juhu, Kala Ghoda, Chennai). Staff only."], ["Toolbar", "📱 WhatsApp", "Starts a WhatsApp message with the catalog link for what you are viewing."], ["Toolbar", "⬇ Download ▾", "Excel, PDF or Flipbook of the ticked products (or everything shown if none ticked)."], ["Toolbar", "⬆ Bulk Order", "Add many products at once: upload the customer's Excel (SKU + Quantity), or the customer's marked PDF."], ["Toolbar", "⬆ Upload PDF → Flipbook Link", "Turns any PDF into a page-flip link the customer opens without a login."], ["Cart", "ADD BY SKU CODE", "Type a SKU and quantity. If it is not in the catalog, add it by hand (category + MRP): it is marked \"Manual SKU - stock not checked\"."], ["Cart", "⬇ PDF / ⬇ EXCEL", "Downloads the cart list with pictures, price, and (staff) warehouse / Juhu stock and where to pick from."], ["Cart", "Review & Confirm Order →", "Fill who the order is for, check it, then ✓ Confirm Order. One purchase order is made per category."], ["Any picture", "Click the picture", "Opens a big picture with + / − zoom. Esc closes it."]],habits:[["Passwords", "Use only your own login. Do not share it. On a shared computer always Sign Out."], ["Staff-only lines", "Final Group, \"last bought\", incoming stock and warehouse / Juhu numbers are for our team. Do not send screenshots of them to customers."], ["Before confirming", "Check the customer, the quantities and the pick lines in the cart (green = warehouse, amber = last pieces at Juhu, red = short)."], ["If something fails", "Refresh with Ctrl + Shift + R, sign in again, and tell the manager the exact step and message you saw."]]};
+
+if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('emb');
+let LANG='en';try{const q=new URLSearchParams(location.search).get('lang');LANG=['en','hn','hi'].includes(q)?q:(localStorage.getItem('tt_lang')||'en')}catch(e){}
+if(!['en','hn','hi'].includes(LANG))LANG='en';
+const U=k=>TR[LANG].ui[k];
+function LX(li){const b=LESSONS[li];if(LANG==='en')return b;const t=TR[LANG].les[li];return{t:t.t,d:t.d,tips:t.tips,steps:b.steps.map((x,i)=>Object.assign({},x,{say:t.steps[i]}))}}
+function renderStatic(){
+  document.documentElement.lang=LANG==='hi'?'hi':'en';
+  document.getElementById('u-sub').textContent=U('sub');
+  document.getElementById('btnAll').textContent=U('all');
+  document.getElementById('btnPrint').textContent=U('print');
+  document.getElementById('u-steps').textContent=U('steps');
+  document.getElementById('u-rem').textContent=U('rem');
+  document.getElementById('bPrev').textContent=U('back');document.getElementById('bNext').textContent=U('next');document.getElementById('bRe').textContent=U('replay');
+  document.getElementById('bSpd').textContent=U('speed')+' '+speed+'x';
+  document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  const T=TR[LANG];
+  const th=U('qh');
+  document.getElementById('quick').innerHTML='<h3>'+U('qt')+'</h3><table><tr><th>'+th[0]+'</th><th>'+th[1]+'</th><th>'+th[2]+'</th></tr>'+T.quick.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table><h3>'+U('gt')+'</h3><table>'+T.habits.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>';
+}
+/* ===== voice: recorded audio per step (audio/en, audio/hi). Hinglish uses the Hindi voice. Falls back to the device voice if a clip is missing ===== */
+let voiceOn=true;try{voiceOn=localStorage.getItem('tt_voice')!=='off'}catch(e){}
+let curAudio=null;
+const VLANG={en:'en-IN',hn:'hi-IN',hi:'hi-IN'};
+function stopVoice(){if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}if(window.speechSynthesis)speechSynthesis.cancel()}
+function speakTTS(text){return new Promise(res=>{if(!window.speechSynthesis){res();return}const u=new SpeechSynthesisUtterance(text);u.lang=VLANG[LANG];u.rate=0.95*speed;u.onend=res;u.onerror=res;setTimeout(res,20000);speechSynthesis.speak(u)})}
+function speak(text,T,li,si){
+  return new Promise(res=>{
+    if(!voiceOn){res();return}
+    stopVoice();
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    const a=new Audio('audio/'+(LANG==='en'?'en':'hi')+'/L'+li+'_S'+si+'.mp3');curAudio=a;a.playbackRate=speed;
+    a.onended=fin;
+    a.onerror=()=>{speakTTS(text).then(fin)};
+    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>fin());
+    setTimeout(fin,30000);
+  });
+}
+function voiceLabel(){const b=document.getElementById('bVoice');if(b)b.textContent=voiceOn?'🔊 Voice: on':'🔇 Voice: off'}
+/* ============================ player ============================ */
+const nav=document.getElementById('lessons');
+function renderNav(){nav.innerHTML='<h3>'+U('nav')+'</h3>'+LESSONS.map((l,i)=>{const x=LX(i);return `<div class="lc" data-i="${i}"><span class="n">${i+1}</span><span class="t">${x.t}<div class="d">${x.d}</div></span></div>`}).join('')}
+nav.addEventListener('click',e=>{const c=e.target.closest('.lc');if(c){playAll=false;loadLesson(+c.dataset.i,0)}});
+const cap=document.getElementById('cap'),stepn=document.getElementById('stepn');
+
+function renderSide(){
+  renderNav();renderStatic();
+  const L=LX(curLesson);
+  document.getElementById('lt').textContent=U('lesson')+' '+(curLesson+1)+': '+L.t;
+  document.getElementById('ld').textContent=L.d;
+  document.getElementById('stepsl').innerHTML=L.steps.map((s,i)=>`<li data-i="${i}">${s.say}</li>`).join('');
+  document.getElementById('tips').innerHTML=L.tips.map(t=>`<li>${t}</li>`).join('');
+  nav.querySelectorAll('.lc').forEach((c,i)=>c.classList.toggle('on',i===curLesson));
+}
+function updUI(){
+  const L=LX(curLesson);
+  cap.textContent=L.steps[curStep].say;stepn.textContent=(curStep+1)+'/'+L.steps.length;
+  document.getElementById('barf').style.width=((curStep+1)/L.steps.length*100)+'%';
+  document.querySelectorAll('#stepsl li').forEach((li,i)=>li.classList.toggle('cur',i===curStep));
+  document.getElementById('bPlay').textContent=paused?U('play'):U('pause');
+}
+async function loadLesson(li,si){
+  stopVoice();
+  token++;const T=token;curLesson=li;paused=false;
+  renderSide();resetMock();fit();
+  if(li>0)layer('L-cat');
+  const L=LX(li);
+  for(let j=0;j<si;j++){const s=L.steps[j];if(s.act){try{await s.act(null,true)}catch(e){}}}
+  curStep=si;updUI();
+  runFrom(si,T);
+  document.querySelector('.stage-wrap').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+async function runFrom(i,T){
+  const L=LX(curLesson);
+  try{
+    await sleep(500,T);
+    for(let k=i;k<L.steps.length;k++){
+      curStep=k;updUI();
+      const s=L.steps[k];
+      const sp=speak(s.say,T,curLesson,k);
+      if(s.at){await moveTo(s.at,T);await sleep(250,T);ripple()}
+      if(s.act)await s.act(T,false);
+      await Promise.all([sleep(s.wait||2000,T),sp]);
+      if(T!==token)throw 'x';
+    }
+    cursor.style.opacity=0;
+    cap.textContent=U('done')+'  '+(curLesson<LESSONS.length-1?U('nextl')+' '+LX(curLesson+1).t:U('fin'));
+    if(playAll&&curLesson<LESSONS.length-1){await sleep(2500,T);loadLesson(curLesson+1,0)}
+  }catch(e){}
+}
+document.getElementById('bPlay').onclick=()=>{paused=!paused;if(curAudio){paused?curAudio.pause():curAudio.play().catch(()=>{})}updUI()};
+{const vb=document.getElementById('bVoice');vb.style.display='';voiceLabel();vb.onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('tt_voice',voiceOn?'on':'off')}catch(e){};if(!voiceOn)stopVoice();voiceLabel();if(voiceOn)loadLesson(curLesson,curStep)}}
+document.getElementById('bNext').onclick=()=>{const n=Math.min(curStep+1,LESSONS[curLesson].steps.length-1);loadLesson(curLesson,n)};
+document.getElementById('bPrev').onclick=()=>{loadLesson(curLesson,Math.max(curStep-1,0))};
+document.getElementById('bRe').onclick=()=>loadLesson(curLesson,0);
+document.getElementById('bSpd').onclick=function(){speed=speed===1?1.5:speed===1.5?2:speed===2?0.7:1;this.textContent=U('speed')+' '+speed+'x'};
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('.lb');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('tt_lang',LANG)}catch(x){};const keepStep=curStep;playAll=false;loadLesson(curLesson,keepStep)});
+document.getElementById('bar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();const n=Math.floor((e.clientX-r.left)/r.width*LESSONS[curLesson].steps.length);loadLesson(curLesson,Math.min(Math.max(n,0),LESSONS[curLesson].steps.length-1))};
+document.getElementById('stepsl').addEventListener('click',e=>{const li=e.target.closest('li');if(li)loadLesson(curLesson,+li.dataset.i)});
+document.getElementById('btnAll').onclick=()=>{playAll=true;loadLesson(0,0)};
+window.addEventListener('keydown',e=>{if(e.key===' '&&e.target===document.body){e.preventDefault();paused=!paused;updUI()}});
+renderSide();resetMock();fit();updUI();
+window.__tt={loadLesson,LESSONS};
+</script>
+</body>
+</html>

@@ -1107,6 +1107,7 @@ body{background:var(--cream);color:var(--text);font-family:var(--f-body);min-hei
       <button class="emp-tab" id="etab-addcust" onclick="switchEmpTab('addcust')">Add Customer</button>
       <button class="emp-tab" id="etab-visits" onclick="switchEmpTab('visits')">Visits &amp; Follow-ups</button>
       <button class="emp-tab" id="etab-flipbooks" onclick="switchEmpTab('flipbooks')">Flipbooks</button>
+      <button class="emp-tab" id="etab-training" onclick="switchEmpTab('training')">🎓 Training</button>
     </div>
 
     <!-- ORDER QUEUE TAB -->
@@ -1283,6 +1284,13 @@ body{background:var(--cream);color:var(--text);font-family:var(--f-body);min-hei
       <div id="emp-flipbooks-list">
         <div class="emp-loading">Loading flipbooks...</div>
       </div>
+    </div>
+
+    <!-- TRAINING TAB — click-to-play lessons with voice (English / Hinglish / Hindi) for staff.
+         Lives in the repo folder training/ (staff-training.html + audio/). Shown to every employee
+         (not controlled by an Employees-sheet checkbox). The page is loaded only when the tab is first opened. -->
+    <div id="emp-training-tab" style="display:none">
+      <iframe id="training-frame" title="B2B catalog training" style="width:100%;height:calc(100vh - 190px);min-height:640px;border:1px solid var(--border);background:#EFE9DC" allow="autoplay"></iframe>
     </div>
 
   </div>
@@ -6166,6 +6174,8 @@ function switchEmpTab(tab) {
   document.getElementById('emp-addcust-tab').style.display    = tab === 'addcust'   ? 'block' : 'none';
   document.getElementById('emp-visits-tab').style.display     = tab === 'visits'    ? 'block' : 'none';
   document.getElementById('emp-flipbooks-tab').style.display  = tab === 'flipbooks' ? 'block' : 'none';
+  document.getElementById('emp-training-tab').style.display   = tab === 'training'  ? 'block' : 'none';
+  document.getElementById('etab-training').classList.toggle('active',  tab === 'training');
   document.getElementById('etab-orders').classList.toggle('active',    tab === 'orders');
   document.getElementById('etab-customers').classList.toggle('active', tab === 'customers');
   document.getElementById('etab-payments').classList.toggle('active',  tab === 'payments');
@@ -6178,6 +6188,10 @@ function switchEmpTab(tab) {
   if (tab === 'addcust')   populateAddCustStateDropdown();
   if (tab === 'visits')    loadVisits();
   if (tab === 'flipbooks') loadFlipbooksList();
+  if (tab === 'training') {
+    var tf = document.getElementById('training-frame');
+    if (tf && !tf.getAttribute('src')) tf.setAttribute('src', 'training/staff-training.html?embed=1');
+  }
 }
 
 function filterOrders(status, btn) {
