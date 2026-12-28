@@ -766,7 +766,7 @@ hn:{title:"📝 Chhota quiz",sub:"2 sawal. Sahi jawab par tap kijiye.",ok:"✔ S
 hi:{title:"📝 छोटा क्विज़",sub:"2 सवाल। सही जवाब पर टैप कीजिए।",ok:"✔ सही!",no:"✘ सही नहीं।",score:"आपका स्कोर",again:"↺ फिर से",nextl:"अगला लेसन →",tab:"📝 क्विज़",prog:"क्विज़ प्रोग्रेस",done:"🎉 आपने सारे लेसन के क्विज़ पूरे कर लिए। बहुत बढ़िया!",perfect:"बिल्कुल सही! 🎉",good:"ठीक है। लेसन दोबारा देखिए ताकि दोनों सही हों।",open:"क्विज़ दें"}
 };
 
-const QUIZ_ON=true;
+const QUIZ_ON=false; // dashboard-lesson quiz switched off 28-12-2026: DME wants the quiz to be about products
 function qget(){try{return JSON.parse(localStorage.getItem('tt_quiz')||'{}')}catch(e){return {}}}
 function qset(li,sc){const q=qget();if(q[li]===undefined||sc>q[li])q[li]=sc;try{localStorage.setItem('tt_quiz',JSON.stringify(q))}catch(e){}}
 function hideQuiz(){const b=document.getElementById('quiz');if(b){b.style.display='none';b.innerHTML=''}}
