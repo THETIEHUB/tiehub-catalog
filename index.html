@@ -3090,7 +3090,9 @@ function shareMsgText_() {
     if (sample) L.push('\n' + sample + (n > 10 ? '\n...and ' + (n - 10) + ' more.' : ''));
   }
   L.push('');
-  L.push(d2c ? 'Prices are MRP, GST included. To order, just reply with the product code and quantity and we will confirm it for you.'
+  // D2C customers have no login, so they never get the catalog website link or any wholesale / MRP wording:
+  // they order by replying with the product code and quantity.
+  L.push(d2c ? 'To order, just reply here with the product code and the quantity, and we will confirm it for you.'
              : 'Prices are wholesale MRP, GST extra as applicable. Reply with the product code and quantity to place your order, or order directly on our catalog: ' + SHARE_SITE);
   L.push('');
   L.push('For any help call 9137284461.');
@@ -3175,7 +3177,7 @@ async function buildShareCatalogPdf_(my) {
     if (pg > 0) doc.addPage();
     doc.setFont('times', 'bold'); doc.setFontSize(20); doc.setTextColor(26, 22, 18); doc.text('THE TIE HUB', M, M + 7);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
-    doc.text(d2c ? 'Product selection  |  Prices are MRP, GST included' : 'by Big Five Inc.  |  B2B Wholesale  |  Prices are MRP, GST extra', M, M + 12);
+    doc.text(d2c ? 'Product selection' : 'by Big Five Inc.  |  B2B Wholesale  |  Prices are MRP, GST extra', M, M + 12);
     doc.text(today, PW - M, M + 5, { align: 'right' });
     doc.text(catName + '  |  ' + items.length + ' products', PW - M, M + 10, { align: 'right' });
     doc.setDrawColor(199, 166, 83); doc.line(M, M + 15, PW - M, M + 15);
