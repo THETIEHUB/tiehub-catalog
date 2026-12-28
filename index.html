@@ -1376,6 +1376,7 @@ body{background:var(--cream);color:var(--text);font-family:var(--f-body);min-hei
         <div class="dd-item" onclick="exportCatalogExcel()"><span>📊 Excel</span></div>
         <div class="dd-item" onclick="document.getElementById('download-dropdown').classList.remove('open');openLookbookOptionsModal('pdf')"><span>⬇ PDF</span></div>
         <div class="dd-item" onclick="document.getElementById('download-dropdown').classList.remove('open');openLookbookOptionsModal()"><span>📖 Flipbook</span></div>
+        <div class="dd-item" onclick="document.getElementById('download-dropdown').classList.remove('open');openShareModal_()" style="border-top:1px solid var(--border);color:#1B7F3B"><span>💬 Send on WhatsApp</span></div>
       </div>
     </div>
     <button class="export-pdf-btn" id="toolbar-upload-pdf-btn" onclick="document.getElementById('pdf-upload-input').click()" title="Upload any PDF and get a shareable flipbook link" style="background:#3D3830">⬆ Upload PDF → Flipbook Link</button>
@@ -2941,7 +2942,7 @@ function incomingInfo(p) {
 }
 
 // ===== WHATSAPP SHARE FILTERED VIEW =====
-function shareFilteredOnWhatsApp() {
+function shareFilteredPlain_() {
   var items = getFiltered();
   if (!items.length) { alert('No products to share.'); return; }
   var catName = activeCat === 'ALL' ? 'All Collections' : activeCat;
@@ -2975,6 +2976,299 @@ function shareFilteredOnWhatsApp() {
   var waURL = 'https://wa.me/?text=' + encodeURIComponent(msg);
   window.open(waURL, '_blank');
   logActivity('Catalog Shared (WhatsApp)', 'WhatsApp', catName, items.length + ' products');
+}
+
+// ===== SEND TO A CUSTOMER (staff): download the file OR send it on WhatsApp, with the customer's name in the message =====
+// One window for Excel / PDF / Flipbook link / plain message. The file is made first (so the Send click is an
+// instant user click, which phones and pop-up blockers need), then "Send on WhatsApp" opens the customer's chat
+// with the written message. WhatsApp's web link cannot attach a file by itself: on phones the file goes through
+// the phone's own Share sheet (straight into WhatsApp); on a computer the file downloads and the chat opens with the
+// message, and staff attach the downloaded file with the paperclip.
+var SHARE = { fmt: 'pdf', ready: false, file: null, link: '', presetLink: '', edited: false, busy: false, token: 0 };
+var SHARE_MAX = 300;
+var SHARE_SITE = 'https://thetiehub.github.io/tiehub-catalog/';
+
+function waDigits_(phone) {
+  var d = String(phone || '').replace(/\D/g, '');
+  if (d.length === 10) d = '91' + d;
+  else if (d.length === 11 && d.charAt(0) === '0') d = '91' + d.slice(1);
+  return d;
+}
+function shareEsc_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function shareEl_(id) { return document.getElementById(id); }
+
+function shareFilteredOnWhatsApp() {
+  if (EMP_PROFILE) openShareModal_(); else shareFilteredPlain_();
+}
+
+function openShareModal_(opts) {
+  opts = opts || {};
+  if (!EMP_PROFILE) { shareFilteredPlain_(); return; }
+  var old = shareEl_('share-modal'); if (old) old.remove();
+  SHARE = { fmt: opts.link ? 'flip' : 'pdf', ready: false, file: null, link: opts.link || '', presetLink: opts.link || '', edited: false, busy: false, token: 0, presetName: opts.name || '' };
+  var customers = (window.EMP_DATA && EMP_DATA.customers) || [];
+  var dl = customers.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){
+    return '<option value="' + shareEsc_(c.name) + '">' + shareEsc_((c.city || '') + (c.phone ? ' · ' + c.phone : '')) + '</option>';
+  }).join('');
+  var fmtBtn = function(v, label) {
+    return '<label class="sh-fmt"><input type="radio" name="sh-fmt" value="' + v + '"' + (v === SHARE.fmt ? ' checked' : '') + ' onchange="shareSetFmt_(this.value)"><span>' + label + '</span></label>';
+  };
+  var m = document.createElement('div');
+  m.id = 'share-modal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(26,22,16,0.85);z-index:700;display:flex;align-items:center;justify-content:center;padding:0.6rem;overflow:auto';
+  m.innerHTML =
+    '<style>#share-modal .sh-fmt{flex:1 1 45%;min-width:130px}#share-modal .sh-fmt input{display:none}#share-modal .sh-fmt span{display:block;text-align:center;padding:8px 6px;border:1px solid var(--border2);background:#fff;cursor:pointer;font-family:var(--f-ui);font-size:0.78rem}#share-modal .sh-fmt input:checked+span{background:#1A1612;color:#fff;border-color:#1A1612}'
+    + '#share-modal .sh-in{width:100%;padding:0.55rem;border:1px solid var(--border2);font-family:var(--f-ui);font-size:16px;background:#fff;box-sizing:border-box}#share-modal .sh-l{display:block;font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 3px}</style>'
+    + '<div style="background:var(--cream);max-width:560px;width:100%;border-top:3px solid #25D366;max-height:96vh;overflow:auto">'
+    + '<div style="padding:1rem 1.3rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">'
+    + '<div style="font-family:var(--f-display);font-size:1.15rem;color:var(--dark)">Send to a customer</div>'
+    + '<button onclick="closeShareModal_()" style="background:none;border:1px solid var(--border2);color:var(--muted);width:30px;height:30px;cursor:pointer;font-size:1.1rem">&times;</button></div>'
+    + '<div style="padding:0.9rem 1.3rem 1.2rem">'
+    + '<div id="sh-count" style="font-family:var(--f-ui);font-size:0.72rem;color:#8B6F1F;background:#F3EDE0;border:1px solid #C7A653;padding:6px 10px"></div>'
+    + '<label class="sh-l">Customer (type to search) or a new name</label>'
+    + '<input class="sh-in" id="sh-name" list="sh-cust-list" autocomplete="off" placeholder="e.g. a shop name, or a D2C customer" oninput="shareNameChanged_()" onchange="shareNameChanged_(true)">'
+    + '<datalist id="sh-cust-list">' + dl + '</datalist>'
+    + '<div style="display:flex;gap:8px"><div style="flex:1"><label class="sh-l">WhatsApp number</label><input class="sh-in" id="sh-phone" inputmode="tel" placeholder="10 digits" oninput="SHARE.auto=false;shareRefreshMsg_()"></div>'
+    + '<div style="flex:1"><label class="sh-l">Say hello to</label><input class="sh-in" id="sh-hello" placeholder="contact name" oninput="SHARE.auto=false;shareRefreshMsg_()"></div></div>'
+    + '<label class="sh-l">Customer type</label>'
+    + '<select class="sh-in" id="sh-type" onchange="shareRefreshMsg_()"><option value="b2b">Business customer (wholesale)</option><option value="d2c">Individual customer (D2C, price includes GST)</option></select>'
+    + (opts.link ? ''
+      : '<label class="sh-l">Send as</label><div style="display:flex;gap:6px;flex-wrap:wrap">'
+        + fmtBtn('pdf', '📄 PDF file') + fmtBtn('xlsx', '📊 Excel file') + fmtBtn('flip', '📖 Flipbook link') + fmtBtn('msg', '💬 Message only') + '</div>')
+    + '<label class="sh-l">Message (you can change it)</label>'
+    + '<textarea class="sh-in" id="sh-msg" rows="11" style="font-size:14px;line-height:1.45" oninput="SHARE.edited=true"></textarea>'
+    + '<div id="sh-status" style="font-family:var(--f-ui);font-size:0.74rem;color:var(--ink);margin-top:8px;min-height:1.2em"></div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+    + '<button class="oc-btn" id="sh-make" style="display:none" onclick="shareMakeFlipbook_()">📖 Create flipbook link</button>'
+    + '<button class="oc-btn" id="sh-dl" onclick="shareDownload_()" disabled>⬇ Download</button>'
+    + '<button class="oc-btn" id="sh-wa" style="background:#25D366;color:#fff;border-color:#25D366" onclick="shareSend_()" disabled>💬 Send on WhatsApp</button>'
+    + '<button class="oc-btn" onclick="shareCopyMsg_()">📋 Copy message</button></div>'
+    + '</div></div>';
+  document.body.appendChild(m);
+  if (opts.link) { SHARE.ready = true; shareEl_('sh-status').textContent = 'Flipbook link is ready.'; }
+  shareRefreshMsg_(true);
+  shareSetFmt_(SHARE.fmt, true);
+}
+function closeShareModal_() { SHARE.token++; var m = shareEl_('share-modal'); if (m) m.remove(); }
+
+function shareNameChanged_(pick) {
+  var v = (shareEl_('sh-name').value || '').trim().toLowerCase();
+  var c = ((window.EMP_DATA && EMP_DATA.customers) || []).find(function(x){ return String(x.name).trim().toLowerCase() === v; });
+  if (c) {
+    shareEl_('sh-phone').value = c.phone || '';
+    shareEl_('sh-hello').value = c.cp || '';
+    shareEl_('sh-type').value = 'b2b';
+    SHARE.auto = true;
+  } else {
+    // name no longer matches a saved customer: clear what the earlier match filled in
+    if (SHARE.auto) { shareEl_('sh-phone').value = ''; shareEl_('sh-hello').value = ''; SHARE.auto = false; }
+    if (pick) shareEl_('sh-type').value = 'd2c';
+  }
+  shareRefreshMsg_();
+}
+
+function shareItems_() { return SHARE.fmt === 'xlsx' ? getExportItems() : (SHARE.fmt === 'msg' ? getExportItems() : getPdfItems()); }
+
+function shareMsgText_() {
+  var emp = EMP_PROFILE.name || 'our team';
+  var name = (shareEl_('sh-hello').value || '').trim() || (shareEl_('sh-name').value || '').trim();
+  var d2c = shareEl_('sh-type').value === 'd2c';
+  var items = shareItems_(), n = items.length;
+  var cats = []; items.forEach(function(p){ if (p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+  var catTxt = cats.length > 3 ? cats.slice(0, 3).join(', ') + ' and more' : cats.join(', ');
+  var L = [];
+  L.push(name ? 'Hello ' + name + ',' : 'Hello,');
+  L.push('');
+  L.push(d2c ? 'Thank you for your interest in *The Tie Hub*! This is ' + emp + '.' : 'This is ' + emp + ' from *The Tie Hub* (Big Five Inc.).');
+  L.push('');
+  L.push('Here is your selection: ' + n + ' product' + (n === 1 ? '' : 's') + (catTxt ? ' (' + catTxt + ')' : '') + '.');
+  if (SHARE.fmt === 'pdf') L.push('I am sharing a PDF with pictures, product codes and prices.');
+  else if (SHARE.fmt === 'xlsx') L.push('I am sharing an Excel sheet with product codes, stock and picture links.');
+  else if (SHARE.fmt === 'flip') L.push('You can flip through it like a book here, no login needed:\n' + (SHARE.link || '{LINK}'));
+  else {
+    var sample = items.slice(0, 10).map(function(p, i){ return (i + 1) + '. ' + p.sku + ' - ' + p.cat + ' - Rs ' + Number(p.mrp).toLocaleString('en-IN'); }).join('\n');
+    if (sample) L.push('\n' + sample + (n > 10 ? '\n...and ' + (n - 10) + ' more.' : ''));
+  }
+  L.push('');
+  L.push(d2c ? 'Prices are MRP, GST included. To order, just reply with the product code and quantity and we will confirm it for you.'
+             : 'Prices are wholesale MRP, GST extra as applicable. Reply with the product code and quantity to place your order, or order directly on our catalog: ' + SHARE_SITE);
+  L.push('');
+  L.push('For any help call 9137284461.');
+  L.push('- ' + emp + ', The Tie Hub');
+  return L.join('\n');
+}
+function shareRefreshMsg_(force) {
+  var cnt = shareEl_('sh-count');
+  if (cnt) {
+    var all = getExportItems().length, pic = getPdfItems().length;
+    cnt.textContent = (SELECTED_SKUS.size ? SELECTED_SKUS.size + ' ticked products' : all + ' products in this view') + (SHARE.fmt !== 'xlsx' && SHARE.fmt !== 'msg' && pic !== all ? ' (' + pic + ' have a photo, only those go in the PDF / flipbook)' : '');
+  }
+  if (SHARE.edited && !force) {
+    var ta = shareEl_('sh-msg'); if (ta && SHARE.link && ta.value.indexOf('{LINK}') >= 0) ta.value = ta.value.replace('{LINK}', SHARE.link);
+    return;
+  }
+  var t = shareEl_('sh-msg'); if (t) t.value = shareMsgText_();
+}
+
+function shareSetFmt_(fmt, first) {
+  if (SHARE.presetLink) fmt = 'flip';
+  SHARE.fmt = fmt; SHARE.file = null; SHARE.ready = false; SHARE.token++;
+  if (!SHARE.presetLink) SHARE.link = '';
+  var make = shareEl_('sh-make'), dl = shareEl_('sh-dl'), wa = shareEl_('sh-wa'), st = shareEl_('sh-status');
+  make.style.display = (fmt === 'flip' && !SHARE.presetLink) ? '' : 'none';
+  dl.style.display = (fmt === 'pdf' || fmt === 'xlsx') ? '' : 'none';
+  dl.disabled = true; wa.disabled = true;
+  SHARE.edited = false;
+  shareRefreshMsg_(true);
+  if (fmt === 'msg') { SHARE.ready = true; wa.disabled = false; st.textContent = ''; }
+  else if (SHARE.presetLink) { SHARE.ready = true; wa.disabled = false; }
+  else if (fmt === 'flip') { st.textContent = 'Press "Create flipbook link" first. It takes a minute, then the WhatsApp button turns on.'; }
+  else { shareBuildFile_(); }
+}
+
+async function shareBuildFile_() {
+  var my = ++SHARE.token, st = shareEl_('sh-status');
+  try {
+    if (SHARE.fmt === 'xlsx') {
+      var items = getExportItems();
+      if (!items.length) { st.textContent = 'No products to send. Adjust your filters or tick some products.'; return; }
+      var wb = buildCatalogWb_(items);
+      var arr = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      if (my !== SHARE.token) return;
+      SHARE.file = new File([arr], 'TieHub_Products_' + shareStamp_() + '.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    } else {
+      var pdf = await buildShareCatalogPdf_(my);
+      if (!pdf || my !== SHARE.token) return;
+      SHARE.file = pdf;
+    }
+    SHARE.ready = true;
+    shareEl_('sh-dl').disabled = false; shareEl_('sh-wa').disabled = false;
+    st.style.color = '#2E7D32'; st.textContent = 'File is ready (' + (SHARE.file.size / 1024 < 1024 ? Math.round(SHARE.file.size / 1024) + ' KB' : (SHARE.file.size / 1048576).toFixed(1) + ' MB') + ').';
+  } catch (e) { st.style.color = '#C0392B'; st.textContent = 'Could not make the file: ' + (e && e.message || e); }
+}
+function shareStamp_() { var d = new Date(), p = function(n){ return ('0' + n).slice(-2); }; return p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear(); }
+
+// Catalog PDF as a real file: 12 products per page (3 x 4) with picture, code, category and price.
+async function buildShareCatalogPdf_(my) {
+  var st = shareEl_('sh-status'); st.style.color = '';
+  var items = getPdfItems();
+  if (!items.length) { st.style.color = '#C0392B'; st.textContent = 'No products with photos to send. Adjust your filters or tick some products.'; return null; }
+  if (items.length > SHARE_MAX) { st.style.color = '#C0392B'; st.textContent = 'That is ' + items.length + ' products. Please tick or filter down to ' + SHARE_MAX + ' or fewer for a PDF / flipbook.'; return null; }
+  var JsPDF = await loadJsPdf_();
+  var imgs = new Array(items.length);
+  for (var i = 0; i < items.length; i += 8) {
+    if (my !== SHARE.token) return null;
+    st.textContent = 'Preparing PDF... pictures ' + Math.min(i + 8, items.length) + ' of ' + items.length;
+    var part = await Promise.all(items.slice(i, i + 8).map(function(p){ return cartImgForPdf_(p.img); }));
+    part.forEach(function(x, k){ imgs[i + k] = x; });
+  }
+  if (my !== SHARE.token) return null;
+  st.textContent = 'Preparing PDF... almost done';
+  var doc = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  var PW = 210, PH = 297, M = 10, GAP = 5, COLS = 3, ROWS = 4;
+  var cw = (PW - 2 * M - GAP * (COLS - 1)) / COLS, top = 30, ch = (PH - top - 12 - GAP * (ROWS - 1)) / ROWS;
+  var today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+  var d2c = shareEl_('sh-type').value === 'd2c';
+  var perPage = COLS * ROWS, pages = Math.ceil(items.length / perPage);
+  var catName = activeCat === 'ALL' ? 'All collections' : activeCat;
+  for (var pg = 0; pg < pages; pg++) {
+    if (pg > 0) doc.addPage();
+    doc.setFont('times', 'bold'); doc.setFontSize(20); doc.setTextColor(26, 22, 18); doc.text('THE TIE HUB', M, M + 7);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+    doc.text(d2c ? 'Product selection  |  Prices are MRP, GST included' : 'by Big Five Inc.  |  B2B Wholesale  |  Prices are MRP, GST extra', M, M + 12);
+    doc.text(today, PW - M, M + 5, { align: 'right' });
+    doc.text(catName + '  |  ' + items.length + ' products', PW - M, M + 10, { align: 'right' });
+    doc.setDrawColor(199, 166, 83); doc.line(M, M + 15, PW - M, M + 15);
+    items.slice(pg * perPage, pg * perPage + perPage).forEach(function(p, k) {
+      var col = k % COLS, row = Math.floor(k / COLS);
+      var x = M + col * (cw + GAP), y = top + row * (ch + GAP);
+      doc.setDrawColor(224, 216, 200); doc.rect(x, y, cw, ch);
+      var im = imgs[pg * perPage + k], bw = cw - 4, bh = ch - 17;
+      if (im) { var kk = Math.min(bw / im.w, bh / im.h), w = im.w * kk, h = im.h * kk; doc.addImage(im.d, 'JPEG', x + 2 + (bw - w) / 2, y + 2 + (bh - h) / 2, w, h); }
+      else { doc.setFillColor(245, 240, 232); doc.rect(x + 2, y + 2, bw, bh, 'F'); doc.setFontSize(7); doc.setTextColor(170, 170, 170); doc.text('No image', x + cw / 2, y + bh / 2 + 2, { align: 'center' }); }
+      doc.setFont('courier', 'bold'); doc.setFontSize(8.5); doc.setTextColor(139, 111, 31); doc.text(String(p.sku), x + 2.5, y + ch - 10);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(26, 22, 18);
+      doc.text(doc.splitTextToSize(String(p.cat || ''), cw - 5)[0] || '', x + 2.5, y + ch - 5.5);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('Rs ' + Number(p.mrp).toLocaleString('en-IN'), x + cw - 2.5, y + ch - 3, { align: 'right' });
+    });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(130, 130, 130);
+    doc.text('The Tie Hub  |  Vile Parle West, Mumbai  |  9137284461  |  page ' + (pg + 1) + ' of ' + pages, PW / 2, PH - 6, { align: 'center' });
+  }
+  var buf = doc.output('arraybuffer');
+  SHARE.pdfBuf = buf;
+  return new File([buf], 'TieHub_Selection_' + shareStamp_() + '.pdf', { type: 'application/pdf' });
+}
+
+// Flipbook: the PDF above -> page pictures -> the same upload the "Upload PDF" button uses -> a link anyone can open.
+async function shareMakeFlipbook_() {
+  var my = ++SHARE.token, st = shareEl_('sh-status'), btn = shareEl_('sh-make');
+  btn.disabled = true; st.style.color = '';
+  try {
+    var pdf = await buildShareCatalogPdf_(my);
+    if (!pdf || my !== SHARE.token) { btn.disabled = false; return; }
+    await ensurePdfJsLoadedForUpload_();
+    var doc = await window.pdfjsLib.getDocument({ data: SHARE.pdfBuf.slice(0) }).promise;
+    var pages = [];
+    for (var n = 1; n <= doc.numPages; n++) {
+      if (my !== SHARE.token) return;
+      st.textContent = 'Making flipbook... page ' + n + ' of ' + doc.numPages;
+      var page = await doc.getPage(n), vp = page.getViewport({ scale: 1.5 }), cv = document.createElement('canvas');
+      cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      pages.push({ dataUrl: cv.toDataURL('image/jpeg', 0.82), w: vp.width, h: vp.height });
+    }
+    st.textContent = 'Uploading ' + pages.length + ' pages...';
+    var nm = (shareEl_('sh-name').value || '').trim();
+    var fname = 'Selection' + (nm ? ' - ' + nm : '') + ' - ' + shareStamp_();
+    var r = await fetch(BACKEND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'upload_pdf_flipbook', pages: pages, file_name: fname + '.pdf', flipbook_name: fname, emp_name: EMP_PROFILE ? EMP_PROFILE.name : '', _t: BACKEND_TOKEN }) });
+    var data = await r.json();
+    if (!data.ok) throw new Error(data.error || 'Upload failed');
+    if (my !== SHARE.token) return;
+    SHARE.link = 'https://thetiehub.github.io/tiehub-catalog/?flipbook=' + encodeURIComponent(data.file_id);
+    SHARE.ready = true; shareEl_('sh-wa').disabled = false; btn.style.display = 'none';
+    var ta = shareEl_('sh-msg');
+    if (ta.value.indexOf('{LINK}') >= 0) ta.value = ta.value.replace('{LINK}', SHARE.link);
+    else if (ta.value.indexOf(SHARE.link) < 0) ta.value += '\n' + SHARE.link;
+    st.style.color = '#2E7D32'; st.textContent = 'Flipbook link is ready and saved in your Flipbooks tab.';
+  } catch (e) { btn.disabled = false; st.style.color = '#C0392B'; st.textContent = 'Could not make the flipbook: ' + (e && e.message || e); }
+}
+
+function shareDownloadFile_(file) {
+  var u = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
+}
+function shareDownload_() {
+  if (!SHARE.file) return;
+  shareDownloadFile_(SHARE.file);
+  shareEl_('sh-status').style.color = '#2E7D32'; shareEl_('sh-status').textContent = 'Downloaded: ' + SHARE.file.name;
+  logActivity('Catalog Downloaded', SHARE.fmt === 'xlsx' ? 'Excel' : 'PDF', (shareEl_('sh-name').value || '').trim(), shareItems_().length + ' products');
+}
+function shareCopyMsg_() {
+  var t = shareEl_('sh-msg').value;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ shareEl_('sh-status').style.color = '#2E7D32'; shareEl_('sh-status').textContent = 'Message copied.'; })
+    .catch(function(){ prompt('Copy this message:', t); });
+}
+async function shareSend_() {
+  var msg = shareEl_('sh-msg').value, name = (shareEl_('sh-name').value || '').trim(), st = shareEl_('sh-status');
+  if (msg.indexOf('{LINK}') >= 0) { st.style.color = '#C0392B'; st.textContent = 'The flipbook link is not in the message yet. Press "Create flipbook link" first.'; return; }
+  var digits = waDigits_(shareEl_('sh-phone').value);
+  var fmtLabel = { pdf: 'PDF', xlsx: 'Excel', flip: 'Flipbook link', msg: 'Message' }[SHARE.fmt];
+  var count = shareItems_().length;
+  var log = function(how){ logActivity('Catalog Shared (WhatsApp)', 'WhatsApp', name || digits || '', fmtLabel + ' | ' + count + ' products | ' + how); };
+  var file = (SHARE.fmt === 'pdf' || SHARE.fmt === 'xlsx') ? SHARE.file : null;
+  var isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (file && isPhone && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: msg }); log('phone share'); st.style.color = '#2E7D32'; st.textContent = 'Choose WhatsApp (and the customer) in the share sheet.'; return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  var url = (digits ? 'https://wa.me/' + digits : 'https://wa.me/') + '?text=' + encodeURIComponent(msg);
+  var w = window.open(url, '_blank');
+  if (file) { shareDownloadFile_(file); }
+  st.style.color = '#2E7D32';
+  st.textContent = file ? 'WhatsApp is opening with the message. The file was downloaded: in the chat click the paperclip, choose Document, and pick "' + file.name + '".' : (w ? 'WhatsApp is opening with the message.' : 'Your browser blocked the WhatsApp window. Allow pop-ups for this site and press Send again.');
+  log(file ? 'chat + file downloaded' : 'chat');
 }
 
 // Raw material / made-to-order helpers
@@ -3879,8 +4173,7 @@ function showFlipbookLinkModal_(flipUrl, fileName) {
 // characters like apostrophes.
 function shareFlipbookOnWhatsApp_() {
   var url = document.getElementById('flipbook-link-input').value;
-  var msg = "Here's our catalog: " + url;
-  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  openShareModal_({ link: url, name: _lastFlipbookName });
   logActivity('Flipbook Link Sent', 'WhatsApp', _lastFlipbookName, url);
 }
 
@@ -4273,13 +4566,8 @@ async function exportCatalogLookbook(perPage) {
 // SheetJS Pro build or a different library entirely. Instead each row's
 // Image column is a clickable hyperlink straight to the product photo,
 // which opens instantly in any spreadsheet app without bloating the file.
-function exportCatalogExcel() {
-  var dd = document.getElementById('download-dropdown');
-  if (dd) dd.classList.remove('open');
-
-  var items = getExportItems();
-  if (!items.length) { alert('No products to export. Adjust your filters.'); return; }
-
+// Builds the product Excel workbook (used by the Download button and by Send on WhatsApp)
+function buildCatalogWb_(items) {
   // The Excel is something that gets sent to customers, so it keeps the original
   // layout: no group / last-bought / incoming columns (those are on-screen only).
   var showLoc = items.some(function(p){ return p.loc; }); // present once the 4 location columns exist in the Products sheet
@@ -4316,6 +4604,17 @@ function exportCatalogExcel() {
 
   var wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Products');
+  return wb;
+}
+
+function exportCatalogExcel() {
+  var dd = document.getElementById('download-dropdown');
+  if (dd) dd.classList.remove('open');
+
+  var items = getExportItems();
+  if (!items.length) { alert('No products to export. Adjust your filters.'); return; }
+
+  var wb = buildCatalogWb_(items);
   XLSX.writeFile(wb, 'TieHub_Products_' + Date.now() + '.xlsx');
 }
 
@@ -6756,8 +7055,7 @@ function copyFlipbookFromList_(url, name) {
 }
 
 function shareFlipbookFromList_(url, name) {
-  var msg = "Here's our catalog: " + url;
-  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  openShareModal_({ link: url, name: name || '' });
   logActivity('Flipbook Link Sent', 'WhatsApp', name || '', url);
 }
 
