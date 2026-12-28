@@ -14,6 +14,25 @@ body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#EFE9DC;col
 .top .sp{flex:1}
 .btn{border:1px solid var(--gold);background:transparent;color:var(--gold);padding:8px 14px;border-radius:4px;cursor:pointer;font-size:.8rem;letter-spacing:.05em}
 .btn:hover{background:var(--gold);color:var(--dark)}
+.qq{margin:10px 0;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:#FFFDF8}.qt{font-weight:600;margin-bottom:6px;font-size:.95rem}
+.qo{display:block;width:100%;text-align:left;padding:9px 12px;margin:5px 0;border:1px solid var(--border);background:#fff;border-radius:5px;cursor:pointer;font-size:.9rem;font-family:inherit}
+.qo:hover{background:#FBF3DC}.qo.ok{background:#E7F1E9;border-color:var(--green);font-weight:600}.qo.bad{background:#F7DAD6;border-color:var(--red)}
+.qe{font-size:.82rem;margin-top:5px;color:var(--muted);min-height:1em}
+.qres{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:1rem}
+.qres b{font-size:1.15rem}
+.qbadge{display:inline-block;margin-top:3px;font-size:.68rem;padding:1px 7px;border-radius:9px;background:#E7F1E9;color:var(--green);font-weight:700}
+.qprog{margin:4px 10px 8px;padding:6px 8px;background:#FBF3DC;border-radius:5px;font-size:.74rem;color:#6a4f0e}
+.pv{max-width:1320px;margin:6px auto 0;padding:0 18px}.pv h3{font-family:Georgia,serif;margin:18px 0 4px}.pv p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.vc{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.vc .v{position:relative;aspect-ratio:16/9;background:#1A1612;cursor:pointer}
+.vc .v img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
+.vc .v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vc .v .pb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(199,166,83,.95);color:#1A1612;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.vc .v .du{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);color:#fff;font-size:.72rem;padding:1px 6px;border-radius:3px}
+.vh{margin:16px 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}.vc .t{padding:9px 12px;font-weight:600;font-size:.9rem}.vc .t small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;margin-top:2px}
+.vnote{font-size:.78rem;color:#6a4f0e;background:#FBF3DC;border-radius:5px;padding:6px 10px;margin-bottom:12px;display:inline-block}
+.vlink{margin:6px 10px 8px;padding:6px 10px;border:1px solid var(--gold);border-radius:4px;background:#fff;font-size:.8rem;cursor:pointer;text-align:center}
 .emb .top{padding:8px 14px}.emb .top .brand,.emb #btnPrint{display:none}.emb .wrap{padding:10px}.emb .quick{margin-bottom:10px}
 .lang{display:inline-flex;gap:4px}.btn.lb.on{background:var(--gold);color:var(--dark);font-weight:700}
 .btn.solid{background:var(--gold);color:var(--dark);font-weight:600}
@@ -207,9 +226,11 @@ main{flex:1;min-width:0}
       <button class="btn" id="bNext">Next ⏭</button>
       <button class="btn" id="bRe">↺ Replay</button>
       <div class="bar" id="bar"><i id="barf"></i></div>
+      <button class="btn" id="bQuiz">📝 Quiz</button>
       <button class="btn" id="bSpd">Speed 1x</button>
       <button class="btn" id="bVoice" style="display:none">🔊 Voice: off</button>
     </div>
+    <div class="card2" id="quiz" style="display:none;margin-bottom:12px"></div>
     <div class="below">
       <div class="card2"><h4 id="u-steps">Steps in words (click a step to jump)</h4><ol id="stepsl"></ol></div>
       <div class="card2"><h4 id="u-rem">Remember</h4><ul id="tips"></ul></div>
@@ -217,6 +238,7 @@ main{flex:1;min-width:0}
   </main>
 </div>
 
+<div class="pv" id="pvideos"></div>
 <div class="quick" id="quick"></div>
 
 <script>
@@ -610,6 +632,25 @@ let LANG='en';try{const q=new URLSearchParams(location.search).get('lang');LANG=
 if(!['en','hn','hi'].includes(LANG))LANG='en';
 const U=k=>TR[LANG].ui[k];
 function LX(li){const b=LESSONS[li];if(LANG==='en')return b;const t=TR[LANG].les[li];return{t:t.t,d:t.d,tips:t.tips,steps:b.steps.map((x,i)=>Object.assign({},x,{say:t.steps[i]}))}}
+const PV=[
+["6J7oeytQgLI","Neckties Part 1","4:08","Neckties"],["g8CqJAbOe9E","Neckties Part 2","10:42","Neckties"],["Hki-u9jPHOU","Neckties Part 3","5:57","Neckties"],
+["8omhQ_2AnDg","Bowties Part 1","4:45","Bow ties"],["wPSpN3NRAIg","Bowties - Sales Training","2:40","Bow ties"],
+["4iEUFbOKopE","Pocket Square Part 1","10:49","Pocket Squares"],["Fb_eK8y2-kY","Pocket Squares","2:03","Pocket Squares"],
+["wWPIn-S6wJE","Cufflinks Part 1","6:03","Cufflinks"],["0QqH77E8nLE","Cufflinks","2:22","Cufflinks"],["bcJPWqrD0EI","Cufflink training video","0:30","Cufflinks"],
+["xASeXKespzc","Lapel Pins","2:05","Lapel Pins and Tie Bars"],["zRakDTPMTDc","Tie Bars","1:17","Lapel Pins and Tie Bars"],
+["cFG8CCJFf9U","Suspenders","1:53","Suspenders"],["dulmiHedaPE","Suspender Information","8:38","Suspenders"],["4q1CG96Fx_4","How to put Suspender in box","1:20","Suspenders"],
+["zXC32uouE6s","Belt","1:44","Belts"],["pnXapPg2K9k","Speach on Belts","1:17","Belts"],
+["stIC1f3yVb0","Socks Information Videos","1:43","Socks"],["hdw7USxsXhg","Scarves training video","1:50","Scarves"],
+["KED4zyCgVFI","Gifting Video","1:46","Gifting"],["Yv6lzCja4p0","Gifting Part-2","2:24","Gifting"]];
+const PVT={en:{h:"🎬 Product videos",p:"Our own videos about the products. Tap a picture to play.",n:"Some videos are 2 to 5 years old. If something looks different from today's products or prices, please ask your manager.",l:"Product videos"},
+hn:{h:"🎬 Product videos",p:"Products ke baare mein hamare apne videos. Play karne ke liye picture par tap kijiye.",n:"Kuch videos 2 se 5 saal purane hain. Aaj ke products ya price se kuch alag lage to manager se poochiye.",l:"Product videos"},
+hi:{h:"🎬 प्रोडक्ट वीडियो",p:"प्रोडक्ट के बारे में हमारे अपने वीडियो। चलाने के लिए पिक्चर पर टैप कीजिए।",n:"कुछ वीडियो 2 से 5 साल पुराने हैं। आज के प्रोडक्ट या प्राइस से कुछ अलग लगे तो मैनेजर से पूछिए।",l:"प्रोडक्ट वीडियो"}};
+function playVideo(el,id){el.onclick=null;el.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="Product video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';stopVoice();}
+function renderVideos(){
+  const T=PVT[LANG],cats=[...new Set(PV.map(v=>v[3]))];
+  document.getElementById('pvideos').innerHTML='<h3>'+T.h+'</h3><p>'+T.p+'</p><div class="vnote">'+T.n+'</div>'+cats.map(c=>'<h4 class="vh">'+c+'</h4><div class="vgrid">'+PV.filter(v=>v[3]===c).map(v=>'<div class="vc"><div class="v" data-id="'+v[0]+'"><img loading="lazy" src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt="'+v[1]+'"><span class="pb">▶</span><span class="du">'+v[2]+'</span></div><div class="t">'+v[1]+'</div></div>').join('')+'</div>').join('');
+  document.querySelectorAll('#pvideos .v').forEach(el=>{el.onclick=()=>playVideo(el,el.dataset.id)});
+}
 function renderStatic(){
   document.documentElement.lang=LANG==='hi'?'hi':'en';
   document.getElementById('u-sub').textContent=U('sub');
@@ -619,6 +660,8 @@ function renderStatic(){
   document.getElementById('u-rem').textContent=U('rem');
   document.getElementById('bPrev').textContent=U('back');document.getElementById('bNext').textContent=U('next');document.getElementById('bRe').textContent=U('replay');
   document.getElementById('bSpd').textContent=U('speed')+' '+speed+'x';
+  document.getElementById('bQuiz').textContent=QUI[LANG].tab;document.getElementById('bQuiz').style.display=QUIZ_ON?'':'none';
+  renderVideos();
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   const T=TR[LANG];
   const th=U('qh');
@@ -643,10 +686,118 @@ function speak(text,T,li,si){
   });
 }
 function voiceLabel(){const b=document.getElementById('bVoice');if(b)b.textContent=voiceOn?'🔊 Voice: on':'🔇 Voice: off'}
+/* ===== quiz: 2 questions per lesson, same correct answer index in every language ===== */
+const QZ={
+en:[
+ [{q:"How long do you stay signed in on the same phone or computer?",o:["1 day","30 days","Until you close the tab"],a:1,e:"Employees stay signed in for 30 days on the same device."},
+  {q:"You are on a shared computer and your work is finished. What should you do?",o:["Just close the tab","Dashboard → Sign Out","Give your password to the next person"],a:1,e:"Always Sign Out on a shared computer."}],
+ [{q:"Who can see Final Group, last bought and incoming stock?",o:["Everyone, including customers","Only staff","Nobody"],a:1,e:"These lines are for staff only. Never show them to customers."},
+  {q:"What does \"All locations\" let you do?",o:["Change the price","Choose which store's stock is counted","Delete a product"],a:1,e:"Tick Amrut Niwas to see only warehouse stock."}],
+ [{q:"What does Select all tick?",o:["Only the products you can see on screen","Every product in the current view, all pages","Only products with zero stock"],a:1,e:"Select all covers every page of the current view. Untick what you do not want."},
+  {q:"You tick nothing and click Download. What is used?",o:["Nothing, it gives an error","Everything shown on the screen","The whole company catalog"],a:1,e:"With no ticks, it uses everything currently shown."}],
+ [{q:"Which download gives a page-flip link you can send on WhatsApp?",o:["Excel","PDF","Flipbook"],a:2,e:"Flipbook is the online page-flip catalog link."},
+  {q:"What does \"Products per page\" change?",o:["How many products appear on each page of the PDF or Flipbook","The price","The stock"],a:0,e:"1 per page gives a big picture and description."}],
+ [{q:"Which two columns must the customer's Excel file have?",o:["Name and City","SKU and Quantity","SKU and Price"],a:1,e:"SKU and Quantity, in .xlsx, .xls or .csv."},
+  {q:"After the upload, what should you check?",o:["The list of SKUs not found or out of stock","The customer's phone number","Nothing"],a:0,e:"SKUs that were not found are listed after the upload - check them."}],
+ [{q:"Which file can the marked-PDF upload read?",o:["A phone screenshot","A photo of printed pages","The Product List PDF we sent, with the customer's marks saved in it"],a:2,e:"Screenshots, photos and flattened PDFs cannot be read."},
+  {q:"What quantity does each ticked product get?",o:["1","10","Whatever the customer wrote by hand"],a:0,e:"Quantity is 1. Change it in the cart."}],
+ [{q:"In the cart, a red pick line means...",o:["Pick from the warehouse","Short - not enough in warehouse and Juhu","The price changed"],a:1,e:"Green = warehouse, amber = last pieces at Juhu, red = short."},
+  {q:"When do you use ADD MANUALLY?",o:["For every order","To change a price","For stock we physically have but the SKU is not in the catalog"],a:2,e:"A manual SKU is marked \"stock not checked\". Check category and MRP carefully."}],
+ [{q:"What can you download from the cart?",o:["PDF and Excel","Only a Word file","Nothing"],a:0,e:"Use ⬇ PDF and ⬇ EXCEL."},
+  {q:"Who sees the Warehouse, Juhu and Pick from columns?",o:["Everyone","Only staff","Only customers"],a:1,e:"Customers get a simpler list."}],
+ [{q:"The cart has Neckties and Cufflinks. How many purchase orders are made?",o:["One","Two, one per category","Four"],a:1,e:"One PO per category, each with its own number."},
+  {q:"For a customer buying for the first time you choose...",o:["OLD - Existing Customer","NEW - First-Time Customer","Either one"],a:1,e:"For NEW, fill the GSTIN and the customer details."}],
+ [{q:"Does the customer need a login to open a flipbook link?",o:["Yes","No","Only on a phone"],a:1,e:"The link opens without any login."},
+  {q:"Where do you find flipbooks your team made earlier?",o:["Dashboard → Flipbooks","Payments","Add Customer"],a:0,e:"Search by name, then Copy Link or WhatsApp."}],
+ [{q:"Where do you log every enquiry and move it forward?",o:["Payments","Visits & Follow-ups","Flipbooks"],a:1,e:"Update the status after every call."},
+  {q:"Which follow-ups should you call first?",o:["Overdue ones (shown in red)","The newest ones","None of them"],a:0,e:"Overdue follow-ups show in red - call them first."}]
+],
+hn:[
+ [{q:"Same phone ya computer par aap kitne din tak signed in rehte hain?",o:["1 din","30 din","Jab tak tab band na karein"],a:1,e:"Employees us device par 30 din tak signed in rehte hain."},
+  {q:"Aap shared computer par hain aur kaam khatam ho gaya. Kya karein?",o:["Bas tab band kar dein","Dashboard → Sign Out","Password agle vyakti ko de dein"],a:1,e:"Shared computer par hamesha Sign Out karein."}],
+ [{q:"Final Group, last bought aur incoming stock kaun dekh sakta hai?",o:["Sab, customer bhi","Sirf staff","Koi nahi"],a:1,e:"Ye lines sirf staff ke liye hain. Customer ko kabhi na dikhayein."},
+  {q:"\"All locations\" se aap kya kar sakte hain?",o:["Price badal sakte hain","Chun sakte hain kis store ka stock ginna hai","Product delete kar sakte hain"],a:1,e:"Sirf warehouse stock dekhne ke liye Amrut Niwas tick kijiye."}],
+ [{q:"Select all kya tick karta hai?",o:["Sirf wo products jo screen par dikh rahe hain","Current view ka har product, saare pages","Sirf zero stock wale products"],a:1,e:"Select all current view ke saare pages cover karta hai. Jo nahi chahiye use untick karein."},
+  {q:"Aapne kuch tick nahi kiya aur Download dabaya. Kya use hota hai?",o:["Kuch nahi, error aata hai","Screen par dikhne wala sab kuch","Company ka poora catalog"],a:1,e:"Tick na ho to jo abhi screen par dikh raha hai wahi use hota hai."}],
+ [{q:"Kaun sa download page-flip link deta hai jo WhatsApp par bhej sakte hain?",o:["Excel","PDF","Flipbook"],a:2,e:"Flipbook online page-flip catalog link hai."},
+  {q:"\"Products per page\" kya badalta hai?",o:["PDF ya Flipbook ke har page par kitne products aayenge","Price","Stock"],a:0,e:"1 per page mein badi picture aur description aata hai."}],
+ [{q:"Customer ki Excel file mein kaun se do columns hone chahiye?",o:["Name aur City","SKU aur Quantity","SKU aur Price"],a:1,e:"SKU aur Quantity, .xlsx, .xls ya .csv mein."},
+  {q:"Upload ke baad kya check karna chahiye?",o:["Wo list jisme SKU nahi mile ya stock nahi hai","Customer ka phone number","Kuch nahi"],a:0,e:"Jo SKU nahi mile unki list upload ke baad dikhti hai - use check karein."}],
+ [{q:"Marked-PDF upload kaun si file padh sakta hai?",o:["Phone ka screenshot","Printed pages ki photo","Hamara bheja Product List PDF jisme customer ke marks save hain"],a:2,e:"Screenshot, photo aur flatten ki hui PDF nahi padhi jaati."},
+  {q:"Har ticked product ki quantity kitni hoti hai?",o:["1","10","Jo customer ne hath se likhi ho"],a:0,e:"Quantity 1 hoti hai. Cart mein badal lein."}],
+ [{q:"Cart mein red pick line ka matlab...",o:["Warehouse se pick karein","Kam hai - warehouse aur Juhu mein kaafi nahi","Price badal gaya"],a:1,e:"Green = warehouse, amber = Juhu ke last pieces, red = kam."},
+  {q:"ADD MANUALLY kab use karte hain?",o:["Har order mein","Price badalne ke liye","Jo stock hamare paas hai par SKU catalog mein nahi hai"],a:2,e:"Manual SKU par \"stock not checked\" likha aata hai. Category aur MRP dhyan se daalein."}],
+ [{q:"Cart se kya download kar sakte hain?",o:["PDF aur Excel","Sirf Word file","Kuch nahi"],a:0,e:"⬇ PDF aur ⬇ EXCEL use karein."},
+  {q:"Warehouse, Juhu aur Pick from columns kaun dekhta hai?",o:["Sab","Sirf staff","Sirf customer"],a:1,e:"Customer ko simple list milti hai."}],
+ [{q:"Cart mein Neckties aur Cufflinks hain. Kitne purchase orders banenge?",o:["Ek","Do, har category ka ek","Chaar"],a:1,e:"Har category ka alag PO, aur har ek ka apna number."},
+  {q:"Pehli baar kharidne wale customer ke liye aap chunte hain...",o:["OLD - Existing Customer","NEW - First-Time Customer","Koi bhi"],a:1,e:"NEW mein GSTIN aur customer ki details bhariye."}],
+ [{q:"Flipbook link kholne ke liye customer ko login chahiye?",o:["Haan","Nahi","Sirf phone par"],a:1,e:"Link bina kisi login ke khulta hai."},
+  {q:"Team ke pehle bane flipbooks kahan milenge?",o:["Dashboard → Flipbooks","Payments","Add Customer"],a:0,e:"Naam se search karein, phir Copy Link ya WhatsApp."}],
+ [{q:"Har enquiry log karke aage kahan badhate hain?",o:["Payments","Visits & Follow-ups","Flipbooks"],a:1,e:"Har call ke baad status update karein."},
+  {q:"Kaun se follow-ups ko pehle call karna chahiye?",o:["Overdue wale (red mein)","Sabse naye wale","Kisi ko nahi"],a:0,e:"Overdue follow-ups red mein dikhte hain - pehle unhe call karein."}]
+],
+hi:[
+ [{q:"उसी फोन या कंप्यूटर पर आप कितने दिन तक साइन इन रहते हैं?",o:["1 दिन","30 दिन","जब तक टैब बंद न करें"],a:1,e:"कर्मचारी उस डिवाइस पर 30 दिन तक साइन इन रहते हैं।"},
+  {q:"आप शेयर्ड कंप्यूटर पर हैं और काम खत्म हो गया। क्या करें?",o:["बस टैब बंद कर दें","Dashboard → Sign Out","पासवर्ड अगले व्यक्ति को दे दें"],a:1,e:"शेयर्ड कंप्यूटर पर हमेशा Sign Out करें।"}],
+ [{q:"Final Group, last bought और incoming stock कौन देख सकता है?",o:["सब, कस्टमर भी","सिर्फ स्टाफ","कोई नहीं"],a:1,e:"ये लाइनें सिर्फ स्टाफ के लिए हैं। कस्टमर को कभी न दिखाएँ।"},
+  {q:"\"All locations\" से आप क्या कर सकते हैं?",o:["प्राइस बदल सकते हैं","चुन सकते हैं किस स्टोर का स्टॉक गिनना है","प्रोडक्ट डिलीट कर सकते हैं"],a:1,e:"सिर्फ वेयरहाउस स्टॉक देखने के लिए Amrut Niwas टिक कीजिए।"}],
+ [{q:"Select all क्या टिक करता है?",o:["सिर्फ वे प्रोडक्ट जो स्क्रीन पर दिख रहे हैं","मौजूदा व्यू का हर प्रोडक्ट, सारे पेज","सिर्फ ज़ीरो स्टॉक वाले प्रोडक्ट"],a:1,e:"Select all मौजूदा व्यू के सारे पेज कवर करता है। जो नहीं चाहिए उसे untick करें।"},
+  {q:"आपने कुछ टिक नहीं किया और Download दबाया। क्या इस्तेमाल होता है?",o:["कुछ नहीं, एरर आता है","स्क्रीन पर दिखने वाला सब कुछ","कंपनी का पूरा कैटलॉग"],a:1,e:"टिक न हो तो जो अभी स्क्रीन पर दिख रहा है वही इस्तेमाल होता है।"}],
+ [{q:"कौन-सा डाउनलोड पेज-फ्लिप लिंक देता है जो WhatsApp पर भेज सकते हैं?",o:["Excel","PDF","Flipbook"],a:2,e:"Flipbook ऑनलाइन पेज-फ्लिप कैटलॉग लिंक है।"},
+  {q:"\"Products per page\" क्या बदलता है?",o:["PDF या Flipbook के हर पेज पर कितने प्रोडक्ट आएँगे","प्राइस","स्टॉक"],a:0,e:"1 per page में बड़ी पिक्चर और डिस्क्रिप्शन आता है।"}],
+ [{q:"कस्टमर की Excel फ़ाइल में कौन-से दो कॉलम होने चाहिए?",o:["Name और City","SKU और Quantity","SKU और Price"],a:1,e:"SKU और Quantity, .xlsx, .xls या .csv में।"},
+  {q:"अपलोड के बाद क्या चेक करना चाहिए?",o:["वह लिस्ट जिसमें SKU नहीं मिले या स्टॉक नहीं है","कस्टमर का फोन नंबर","कुछ नहीं"],a:0,e:"जो SKU नहीं मिले उनकी लिस्ट अपलोड के बाद दिखती है - उसे चेक करें।"}],
+ [{q:"Marked-PDF अपलोड कौन-सी फ़ाइल पढ़ सकता है?",o:["फोन का स्क्रीनशॉट","प्रिंट किए पेजों की फोटो","हमारा भेजा Product List PDF जिसमें कस्टमर के मार्क सेव हों"],a:2,e:"स्क्रीनशॉट, फोटो और फ़्लैट की हुई PDF नहीं पढ़ी जाती।"},
+  {q:"हर टिक किए प्रोडक्ट की quantity कितनी होती है?",o:["1","10","जो कस्टमर ने हाथ से लिखी हो"],a:0,e:"Quantity 1 होती है। कार्ट में बदल लें।"}],
+ [{q:"कार्ट में red pick line का मतलब...",o:["वेयरहाउस से पिक करें","कम है - वेयरहाउस और Juhu में काफ़ी नहीं","प्राइस बदल गया"],a:1,e:"Green = वेयरहाउस, amber = Juhu के आख़िरी पीस, red = कम।"},
+  {q:"ADD MANUALLY कब इस्तेमाल करते हैं?",o:["हर ऑर्डर में","प्राइस बदलने के लिए","जो स्टॉक हमारे पास है पर SKU कैटलॉग में नहीं है"],a:2,e:"Manual SKU पर \"stock not checked\" लिखा आता है। कैटेगरी और MRP ध्यान से डालें।"}],
+ [{q:"कार्ट से क्या डाउनलोड कर सकते हैं?",o:["PDF और Excel","सिर्फ Word फ़ाइल","कुछ नहीं"],a:0,e:"⬇ PDF और ⬇ EXCEL इस्तेमाल करें।"},
+  {q:"Warehouse, Juhu और Pick from कॉलम कौन देखता है?",o:["सब","सिर्फ स्टाफ","सिर्फ कस्टमर"],a:1,e:"कस्टमर को सिंपल लिस्ट मिलती है।"}],
+ [{q:"कार्ट में Neckties और Cufflinks हैं। कितने purchase order बनेंगे?",o:["एक","दो, हर कैटेगरी का एक","चार"],a:1,e:"हर कैटेगरी का अलग PO, और हर एक का अपना नंबर।"},
+  {q:"पहली बार खरीदने वाले कस्टमर के लिए आप चुनते हैं...",o:["OLD - Existing Customer","NEW - First-Time Customer","कोई भी"],a:1,e:"NEW में GSTIN और कस्टमर की डिटेल भरिए।"}],
+ [{q:"Flipbook लिंक खोलने के लिए कस्टमर को लॉगिन चाहिए?",o:["हाँ","नहीं","सिर्फ फोन पर"],a:1,e:"लिंक बिना किसी लॉगिन के खुलता है।"},
+  {q:"टीम के पहले बने flipbooks कहाँ मिलेंगे?",o:["Dashboard → Flipbooks","Payments","Add Customer"],a:0,e:"नाम से सर्च करें, फिर Copy Link या WhatsApp।"}],
+ [{q:"हर enquiry लॉग करके आगे कहाँ बढ़ाते हैं?",o:["Payments","Visits & Follow-ups","Flipbooks"],a:1,e:"हर कॉल के बाद स्टेटस अपडेट करें।"},
+  {q:"कौन-से फॉलो-अप को पहले कॉल करना चाहिए?",o:["Overdue वाले (red में)","सबसे नए वाले","किसी को नहीं"],a:0,e:"Overdue फॉलो-अप red में दिखते हैं - पहले उन्हें कॉल करें।"}]
+]};
+const QUI={
+en:{title:"📝 Quick quiz",sub:"2 questions. Tap the right answer.",ok:"✔ Correct!",no:"✘ Not quite.",score:"Your score",again:"↺ Try again",nextl:"Next lesson →",tab:"📝 Quiz",prog:"Quiz progress",done:"🎉 You finished every lesson quiz. Well done!",perfect:"Perfect! 🎉",good:"Good. Replay the lesson to get both right.",open:"Take the quiz"},
+hn:{title:"📝 Chhota quiz",sub:"2 sawal. Sahi jawab par tap kijiye.",ok:"✔ Sahi!",no:"✘ Sahi nahi.",score:"Aapka score",again:"↺ Phir se",nextl:"Agla lesson →",tab:"📝 Quiz",prog:"Quiz progress",done:"🎉 Aapne saare lesson quiz poore kar liye. Bahut badhiya!",perfect:"Bilkul sahi! 🎉",good:"Theek hai. Lesson dobara dekhiye taaki dono sahi hon.",open:"Quiz dein"},
+hi:{title:"📝 छोटा क्विज़",sub:"2 सवाल। सही जवाब पर टैप कीजिए।",ok:"✔ सही!",no:"✘ सही नहीं।",score:"आपका स्कोर",again:"↺ फिर से",nextl:"अगला लेसन →",tab:"📝 क्विज़",prog:"क्विज़ प्रोग्रेस",done:"🎉 आपने सारे लेसन के क्विज़ पूरे कर लिए। बहुत बढ़िया!",perfect:"बिल्कुल सही! 🎉",good:"ठीक है। लेसन दोबारा देखिए ताकि दोनों सही हों।",open:"क्विज़ दें"}
+};
+
+const QUIZ_ON=new URLSearchParams(location.search).get('quiz')==='1';
+function qget(){try{return JSON.parse(localStorage.getItem('tt_quiz')||'{}')}catch(e){return {}}}
+function qset(li,sc){const q=qget();if(q[li]===undefined||sc>q[li])q[li]=sc;try{localStorage.setItem('tt_quiz',JSON.stringify(q))}catch(e){}}
+function hideQuiz(){const b=document.getElementById('quiz');if(b){b.style.display='none';b.innerHTML=''}}
+function showQuiz(li){
+  const L=QZ[LANG][li],ui=QUI[LANG],box=document.getElementById('quiz');
+  let answered=0,right=0;
+  box.style.display='block';
+  box.innerHTML='<h4>'+ui.title+' · '+(li+1)+'</h4><div style="font-size:.82rem;color:var(--muted);margin-bottom:6px">'+ui.sub+'</div>'
+   +L.map((q,qi)=>'<div class="qq" data-qi="'+qi+'"><div class="qt">'+(qi+1)+'. '+q.q+'</div>'+q.o.map((o,oi)=>'<button class="qo" data-oi="'+oi+'">'+o+'</button>').join('')+'<div class="qe"></div></div>').join('')+'<div class="qres" id="qres"></div>';
+  box.onclick=e=>{
+    const b=e.target.closest('.qo');if(!b)return;const qq=b.closest('.qq');if(qq.dataset.done)return;
+    const qi=+qq.dataset.qi,oi=+b.dataset.oi,q=L[qi];qq.dataset.done='1';answered++;
+    qq.querySelectorAll('.qo').forEach(x=>{if(+x.dataset.oi===q.a)x.classList.add('ok')});
+    if(oi===q.a){right++;qq.querySelector('.qe').innerHTML='<b style="color:var(--green)">'+ui.ok+'</b> '+q.e}
+    else{b.classList.add('bad');qq.querySelector('.qe').innerHTML='<b style="color:var(--red)">'+ui.no+'</b> '+q.e}
+    if(answered===L.length){
+      qset(li,right);renderNav();
+      const all=Object.values(qget()).reduce((a,b)=>a+b,0)>=LESSONS.length*L.length;
+      document.getElementById('qres').innerHTML=ui.score+': <b>'+right+'/'+L.length+'</b> '+(right===L.length?ui.perfect:ui.good)
+        +' <button class="btn solid" id="qagain">'+ui.again+'</button>'+(li<LESSONS.length-1?' <button class="btn solid" id="qnext">'+ui.nextl+'</button>':'')
+        +(all?'<div style="flex-basis:100%;font-weight:700;color:var(--green)">'+ui.done+'</div>':'');
+      document.getElementById('qagain').onclick=()=>showQuiz(li);
+      const nx=document.getElementById('qnext');if(nx)nx.onclick=()=>{playAll=false;loadLesson(li+1,0)};
+    }
+  };
+  box.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
 /* ============================ player ============================ */
 const nav=document.getElementById('lessons');
-function renderNav(){nav.innerHTML='<h3>'+U('nav')+'</h3>'+LESSONS.map((l,i)=>{const x=LX(i);return `<div class="lc" data-i="${i}"><span class="n">${i+1}</span><span class="t">${x.t}<div class="d">${x.d}</div></span></div>`}).join('')}
-nav.addEventListener('click',e=>{const c=e.target.closest('.lc');if(c){playAll=false;loadLesson(+c.dataset.i,0)}});
+function renderNav(){const qs=qget(),pts=Object.values(qs).reduce((a,b)=>a+b,0),tot=LESSONS.length*2;nav.innerHTML='<h3>'+U('nav')+'</h3>'+(QUIZ_ON?'<div class="qprog">'+QUI[LANG].prog+': <b>'+pts+'/'+tot+'</b></div>':'')+LESSONS.map((l,i)=>{const x=LX(i);const bd=qs[i]!==undefined?'<div class="qbadge">✔ '+qs[i]+'/2</div>':'';return `<div class="lc" data-i="${i}"><span class="n">${i+1}</span><span class="t">${x.t}<div class="d">${x.d}</div>${bd}</span></div>`}).join('')+'<div class="lc" id="lc-videos"><span class="n">🎬</span><span class="t">'+PVT[LANG].l+'<div class="d">'+PV.length+' videos</div></span></div>'}
+nav.addEventListener('click',e=>{const c=e.target.closest('.lc');if(!c)return;if(c.id==='lc-videos'){document.getElementById('pvideos').scrollIntoView({behavior:'smooth'});return}playAll=false;loadLesson(+c.dataset.i,0)});
 const cap=document.getElementById('cap'),stepn=document.getElementById('stepn');
 
 function renderSide(){
@@ -666,7 +817,7 @@ function updUI(){
   document.getElementById('bPlay').textContent=paused?U('play'):U('pause');
 }
 async function loadLesson(li,si){
-  stopVoice();
+  stopVoice();hideQuiz();
   token++;const T=token;curLesson=li;paused=false;
   renderSide();resetMock();fit();
   if(li>0)layer('L-cat');
@@ -691,6 +842,7 @@ async function runFrom(i,T){
     }
     cursor.style.opacity=0;
     cap.textContent=U('done')+'  '+(curLesson<LESSONS.length-1?U('nextl')+' '+LX(curLesson+1).t:U('fin'));
+    if(!playAll&&QUIZ_ON)showQuiz(curLesson);
     if(playAll&&curLesson<LESSONS.length-1){await sleep(2500,T);loadLesson(curLesson+1,0)}
   }catch(e){}
 }
@@ -699,6 +851,7 @@ document.getElementById('bPlay').onclick=()=>{paused=!paused;if(curAudio){paused
 document.getElementById('bNext').onclick=()=>{const n=Math.min(curStep+1,LESSONS[curLesson].steps.length-1);loadLesson(curLesson,n)};
 document.getElementById('bPrev').onclick=()=>{loadLesson(curLesson,Math.max(curStep-1,0))};
 document.getElementById('bRe').onclick=()=>loadLesson(curLesson,0);
+document.getElementById('bQuiz').onclick=()=>showQuiz(curLesson);
 document.getElementById('bSpd').onclick=function(){speed=speed===1?1.5:speed===1.5?2:speed===2?0.7:1;this.textContent=U('speed')+' '+speed+'x'};
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('.lb');if(!b)return;LANG=b.dataset.l;try{localStorage.setItem('tt_lang',LANG)}catch(x){};const keepStep=curStep;playAll=false;loadLesson(curLesson,keepStep)});
 document.getElementById('bar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();const n=Math.floor((e.clientX-r.left)/r.width*LESSONS[curLesson].steps.length);loadLesson(curLesson,Math.min(Math.max(n,0),LESSONS[curLesson].steps.length-1))};
