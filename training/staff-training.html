@@ -627,7 +627,7 @@ function renderStatic(){
 /* ===== voice: recorded audio per step (audio/en, audio/hi). Hinglish uses the Hindi voice. Falls back to the device voice if a clip is missing ===== */
 let voiceOn=true;try{voiceOn=localStorage.getItem('tt_voice')!=='off'}catch(e){}
 let curAudio=null;
-const VLANG={en:'en-IN',hn:'hi-IN',hi:'hi-IN'};
+const VLANG={en:'en-IN',hn:'en-IN',hi:'hi-IN'};
 function stopVoice(){if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}if(window.speechSynthesis)speechSynthesis.cancel()}
 function speakTTS(text){return new Promise(res=>{if(!window.speechSynthesis){res();return}const u=new SpeechSynthesisUtterance(text);u.lang=VLANG[LANG];u.rate=0.95*speed;u.onend=res;u.onerror=res;setTimeout(res,20000);speechSynthesis.speak(u)})}
 function speak(text,T,li,si){
@@ -635,7 +635,7 @@ function speak(text,T,li,si){
     if(!voiceOn){res();return}
     stopVoice();
     let done=false;const fin=()=>{if(!done){done=true;res()}};
-    const a=new Audio('audio/'+(LANG==='en'?'en':'hi')+'/L'+li+'_S'+si+'.mp3');curAudio=a;a.playbackRate=speed;
+    const a=new Audio('audio/'+LANG+'/L'+li+'_S'+si+'.mp3');curAudio=a;a.playbackRate=speed;
     a.onended=fin;
     a.onerror=()=>{speakTTS(text).then(fin)};
     const pr=a.play();if(pr&&pr.catch)pr.catch(()=>fin());
