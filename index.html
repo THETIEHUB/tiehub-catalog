@@ -328,6 +328,7 @@ body{background:var(--cream);color:var(--text);font-family:var(--f-body);min-hei
 .b-mto{background:rgba(58,107,58,0.92);color:#fff}
 .pcard-body{padding:0.9rem 1rem 1.1rem}
 .pcard-sku{font-family:var(--f-ui);font-size:0.55rem;letter-spacing:0.32em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:0.35rem}
+.pcard-title{font-family:var(--f-ui);font-size:0.72rem;line-height:1.3;color:var(--ink);margin:0 0 0.35rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pcard-cat{font-family:var(--f-display);font-size:1rem;color:var(--dark);font-weight:500;margin-bottom:0.7rem;line-height:1.3;letter-spacing:0.005em}
 .pcard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .pcard-price-row{display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap}
@@ -1782,6 +1783,38 @@ try {
 } catch(e) { cart = {}; }
 let activeCat = 'ALL';
 let searchQ = '';
+
+// ---- PRODUCT TITLES (+ MRP and category for items with no stock) ----
+// items.json sits next to index.html. It is built from the Uniware Item Master the VM keeps in Drive
+// (b2b-catalog/titles/build_items.py) and holds { SKU: [title, mrp, category] } for every enabled item.
+// Used for: the title on product cards, in search results and in the cart; searching by title words;
+// and adding SKUs that have no stock in the catalog to a cart as "No stock" lines.
+var ITEMS = {};
+function titleOf_(sku) { var x = ITEMS[String(sku).toUpperCase()]; return x ? x[0] : ''; }
+function escT_(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); }
+function loadItemsJson_() {
+  fetch('items.json?v=' + Math.floor(Date.now() / 3600000)).then(function(r){ return r.ok ? r.json() : {}; }).then(function(d) {
+    ITEMS = d || {};
+    try { if (PRODUCTS.length) { renderProducts(); if (typeof renderPanel === 'function') renderPanel(); } } catch (e) {}
+  }).catch(function(){});
+}
+loadItemsJson_();
+
+// Search: matches the product code in any shape ("WLPS 1026", "wlps-1026", "TTH-WLPS-1026", "1026"),
+// the category, and the words of the title. Several words must all be found. Letters+digits typed
+// together ("WLPS1026") also work as two parts.
+function searchMatch_(p, qraw) {
+  var q = String(qraw || '').toLowerCase().trim(); if (!q) return true;
+  var joined = q.replace(/[-_\s]/g, '');
+  var skuClean = String(p.sku).toLowerCase().replace(/[-_\s]/g, '');
+  var cat = String(p.cat || '').toLowerCase();
+  if (skuClean.indexOf(joined) !== -1 || cat.indexOf(joined) !== -1) return true;
+  var title = titleOf_(p.sku).toLowerCase();
+  var hay = skuClean + ' ' + cat + ' ' + title;
+  var tokens = q.split(/\s+/);
+  if (tokens.length === 1) { var m = tokens[0].match(/^([a-z]{2,})[-_]?(\d+)$/); if (m) tokens = [m[1], m[2]]; }
+  return tokens.every(function(t) { t = t.replace(/[-_]/g, ''); return !t || hay.indexOf(t) !== -1; });
+}
 let displayLimit = 80;
 let gridCols = 4; // how many products per row in the catalog grid
 
@@ -2626,6 +2659,9 @@ function showMarkedReview_(res, fileName) {
   modal.id = 'marked-review';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(26,22,16,0.85);z-index:560;display:flex;align-items:center;justify-content:center;padding:0.8rem';
   var rows = res.found.slice().sort(function(a, b){ return a.page - b.page; });
+  var ukIn = [], ukOut = [];
+  (res.unknown || []).forEach(function(u){ if (ITEMS[String(u.sku || '').trim().toUpperCase()]) ukIn.push(u); else ukOut.push(u); });
+  window._markedUnknown = ukIn;
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); };
   var body;
   if (!rows.length) {
@@ -2643,18 +2679,19 @@ function showMarkedReview_(res, fileName) {
           var p = r.product, avail = totalAvail(p);
           var weak = r.share < 0.5;
           return '<div style="display:flex;gap:0.8rem;align-items:center;padding:0.55rem 1.2rem;border-bottom:1px solid var(--border)">'
-            + '<input type="checkbox" class="mk-chk" data-i="' + i + '" ' + (avail > 0 ? 'checked' : 'disabled') + ' style="width:18px;height:18px;flex:none">'
+            + '<input type="checkbox" class="mk-chk" data-i="' + i + '" checked style="width:18px;height:18px;flex:none">'
             + '<img src="' + r.crop + '" alt="" style="width:62px;flex:none;border:1px solid var(--border2)">'
             + '<div style="flex:1;min-width:0;font-family:var(--f-ui)">'
             + '<div style="font-size:0.74rem;font-weight:600;color:var(--dark);letter-spacing:0.04em">' + esc(r.sku) + '</div>'
             + '<div style="font-size:0.64rem;color:var(--muted)">' + esc(p.cat || '') + ' &middot; Rs ' + Number(p.mrp || 0).toLocaleString('en-IN') + ' &middot; page ' + r.page + '</div>'
-            + '<div style="font-size:0.62rem;color:' + (avail > 0 ? 'var(--muted2)' : '#B03A2E') + '">' + (avail > 0 ? (p.loc ? 'Warehouse ' + cartLocInfo_(p, 1).wh + ' &middot; Juhu ' + cartLocInfo_(p, 1).ju : avail + ' in stock') : 'Out of stock') + (weak ? ' &middot; <span style="color:#B7791F">please check this one</span>' : '') + '</div>'
+            + '<div style="font-size:0.62rem;color:' + (avail > 0 ? 'var(--muted2)' : '#B03A2E') + '">' + (avail > 0 ? (p.loc ? 'Warehouse ' + cartLocInfo_(p, 1).wh + ' &middot; Juhu ' + cartLocInfo_(p, 1).ju : avail + ' in stock') : '<b>NO STOCK</b> - added to the cart marked No stock') + (weak ? ' &middot; <span style="color:#B7791F">please check this one</span>' : '') + '</div>'
             + '</div>'
             + '<div style="flex:none;font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2)">Qty 1</div>'
             + '</div>';
         }).join('')
       + '</div>'
-      + (res.unknown.length ? '<div style="padding:0.6rem 1.2rem;font-family:var(--f-ui);font-size:0.62rem;color:#B03A2E;border-top:1px solid var(--border)">Marked but not found in the catalog: ' + res.unknown.map(function(u){ return esc(u.sku) + ' (p.' + u.page + ')'; }).join(', ') + '</div>' : '');
+      + (ukIn.length ? '<div style="padding:0.6rem 1.2rem;font-family:var(--f-ui);font-size:0.66rem;color:#B03A2E;border-top:1px solid var(--border)"><b>Marked, no stock in the catalog (added marked NO STOCK):</b> ' + ukIn.map(function(u){ return esc(u.sku) + ' (p.' + u.page + ')'; }).join(', ') + '</div>' : '')
+      + (ukOut.length ? '<div style="padding:0.6rem 1.2rem;font-family:var(--f-ui);font-size:0.66rem;color:#6B3FA0;border-top:1px solid var(--border)"><b>Marked but code not recognised, NOT added:</b> ' + ukOut.map(function(u){ return esc(u.sku) + ' (p.' + u.page + ')'; }).join(', ') + '</div>' : '');
   }
   modal.innerHTML = '<div style="background:var(--cream);max-width:640px;width:100%;max-height:94vh;display:flex;flex-direction:column;border-top:3px solid var(--gold)">'
     + '<div style="padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">'
@@ -2675,11 +2712,12 @@ function markedAddToCart_() {
     if (!chk.checked) return;
     var i = parseInt(chk.getAttribute('data-i'), 10), r = rows[i]; if (!r) return;
     var qty = 1;   // always exactly 1 piece per marked product
-    if (totalAvail(r.product) <= 0) return;
+    if (totalAvail(r.product) <= 0) { NOSTOCK[r.product.sku] = 1; nostockSave_(); }
     // set (not add) so uploading the same PDF twice never doubles the quantity
     cart[r.product.sku] = Math.max(cart[r.product.sku] || 0, 1);
     added++; pcs += qty;
   });
+  (window._markedUnknown || []).forEach(function(u) { if (addNoStockLine_(String(u.sku).trim().toUpperCase(), 1) === 'nostock') added++; });
   if (!added) { alert('Nothing is ticked.'); return; }
   sync();
   var m = document.getElementById('marked-review'); if (m) m.remove();
@@ -2714,22 +2752,33 @@ function processBulkRows(rows, fileName) {
     var firstCell = String(rows[0][0]).trim().toLowerCase();
     if (firstCell === 'sku' || firstCell.indexOf('sku') !== -1 || firstCell === 'product') startRow = 1;
   }
-  var added = 0, notFound = [], outOfStock = [];
+  var staff = !!EMP_PROFILE;
+  var added = 0, total = 0, notFound = [], outOfStock = [], noStock = [], unknown = [], reduced = [];
   for (var i = startRow; i < rows.length; i++) {
     var row = rows[i];
     if (!row || !row[0]) continue;
     var sku = String(row[0]).trim().toUpperCase();
     var qty = parseInt(row[1], 10) || 1;
     if (qty < 1) continue;
+    total++;
     var product = PRODUCTS.find(function(p){ return p.sku.toUpperCase() === sku; });
-    if (!product) { notFound.push(sku); continue; }
+    if (!product) {
+      // staff: not in the catalog = no physical stock in Uniware. Add it marked NO STOCK instead of dropping it
+      if (staff) { if (addNoStockLine_(sku, qty) === 'nostock') noStock.push(sku); else unknown.push(sku); }
+      else notFound.push(sku);
+      continue;
+    }
     var max = totalAvail(product);
-    if (max === 0) { outOfStock.push(sku); continue; }
-    if (qty > max) qty = max;
+    if (max === 0) {
+      if (staff) { addNoStockLine_(product.sku, qty); noStock.push(sku); } else outOfStock.push(sku);
+      continue;
+    }
+    if (qty > max) { reduced.push([sku, qty, max]); qty = max; }
     cart[product.sku] = (cart[product.sku] || 0) + qty;
     added++;
   }
   sync();
+  if (staff) { bulkSummaryModal_({fileName: fileName, total: total, added: added, noStock: noStock, unknown: unknown, reduced: reduced}); return; }
   // Build summary
   var msg = added + ' product(s) added to your cart from "' + fileName + '".';
   if (notFound.length) msg += '\n\n' + notFound.length + ' SKU(s) not found:\n' + notFound.slice(0,10).join(', ') + (notFound.length>10?'...':'');
@@ -3005,7 +3054,7 @@ function openShareModal_(opts) {
   opts = opts || {};
   if (!EMP_PROFILE) { shareFilteredPlain_(); return; }
   var old = shareEl_('share-modal'); if (old) old.remove();
-  SHARE = { fmt: opts.link ? 'flip' : 'pdf', ready: false, file: null, link: opts.link || '', presetLink: opts.link || '', edited: false, busy: false, token: 0, presetName: opts.name || '' };
+  SHARE = { b2b: false, fmt: opts.link ? 'flip' : 'pdf', ready: false, file: null, link: opts.link || '', presetLink: opts.link || '', edited: false, busy: false, token: 0, presetName: opts.name || '' };
   var customers = (window.EMP_DATA && EMP_DATA.customers) || [];
   var dl = customers.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){
     return '<option value="' + shareEsc_(c.name) + '">' + shareEsc_((c.city || '') + (c.phone ? ' · ' + c.phone : '')) + '</option>';
@@ -3030,22 +3079,24 @@ function openShareModal_(opts) {
     + '<datalist id="sh-cust-list">' + dl + '</datalist>'
     + '<div style="display:flex;gap:8px"><div style="flex:1"><label class="sh-l">WhatsApp number</label><input class="sh-in" id="sh-phone" inputmode="tel" placeholder="10 digits" oninput="SHARE.auto=false;shareRefreshMsg_()"></div>'
     + '<div style="flex:1"><label class="sh-l">Say hello to</label><input class="sh-in" id="sh-hello" placeholder="contact name" oninput="SHARE.auto=false;shareRefreshMsg_()"></div></div>'
-    + '<label class="sh-l">Customer type</label>'
-    + '<select class="sh-in" id="sh-type" onchange="shareRefreshMsg_()"><option value="b2b">Business customer (wholesale)</option><option value="d2c">Individual customer (D2C, price includes GST)</option></select>'
+    + '<div id="sh-style" style="font-family:var(--f-ui);font-size:0.68rem;color:var(--muted);margin-top:8px"></div>'
     + (opts.link ? ''
       : '<label class="sh-l">Send as</label><div style="display:flex;gap:6px;flex-wrap:wrap">'
         + fmtBtn('pdf', '📄 PDF file') + fmtBtn('xlsx', '📊 Excel file') + fmtBtn('flip', '📖 Flipbook link') + fmtBtn('msg', '💬 Message only') + '</div>')
     + '<label class="sh-l">Message (you can change it)</label>'
     + '<textarea class="sh-in" id="sh-msg" rows="11" style="font-size:14px;line-height:1.45" oninput="SHARE.edited=true"></textarea>'
     + '<div id="sh-status" style="font-family:var(--f-ui);font-size:0.74rem;color:var(--ink);margin-top:8px;min-height:1.2em"></div>'
+    + '<div id="sh-note" style="font-family:var(--f-ui);font-size:0.64rem;color:var(--muted2);margin-top:6px;line-height:1.5;display:none">WhatsApp does not let a website attach a file by itself. <b>Share the file</b> sends the file straight into WhatsApp through your device Share menu (pick WhatsApp and the customer). <b>Send on WhatsApp</b> opens the customer\'s chat with the message, and the file is downloaded for you to attach with the paperclip. A <b>Flipbook link</b> needs no attaching: it goes inside the message.</div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
     + '<button class="oc-btn" id="sh-make" style="display:none" onclick="shareMakeFlipbook_()">📖 Create flipbook link</button>'
     + '<button class="oc-btn" id="sh-dl" onclick="shareDownload_()" disabled>⬇ Download</button>'
+    + '<button class="oc-btn" id="sh-share" style="display:none" onclick="shareFileDirect_()" title="Sends the file itself through your device Share menu, then pick WhatsApp">📎 Share the file</button>'
     + '<button class="oc-btn" id="sh-wa" style="background:#25D366;color:#fff;border-color:#25D366" onclick="shareSend_()" disabled>💬 Send on WhatsApp</button>'
     + '<button class="oc-btn" onclick="shareCopyMsg_()">📋 Copy message</button></div>'
     + '</div></div>';
   document.body.appendChild(m);
   if (opts.link) { SHARE.ready = true; shareEl_('sh-status').textContent = 'Flipbook link is ready.'; }
+  shareStyleLabel_();
   shareRefreshMsg_(true);
   shareSetFmt_(SHARE.fmt, true);
 }
@@ -3057,22 +3108,26 @@ function shareNameChanged_(pick) {
   if (c) {
     shareEl_('sh-phone').value = c.phone || '';
     shareEl_('sh-hello').value = c.cp || '';
-    shareEl_('sh-type').value = 'b2b';
     SHARE.auto = true;
   } else {
-    // name no longer matches a saved customer: clear what the earlier match filled in
+    // any other name / number is fine (a direct customer): clear what an earlier match filled in
     if (SHARE.auto) { shareEl_('sh-phone').value = ''; shareEl_('sh-hello').value = ''; SHARE.auto = false; }
-    if (pick) shareEl_('sh-type').value = 'd2c';
   }
+  SHARE.b2b = !!c;
+  shareStyleLabel_();
   shareRefreshMsg_();
 }
 
+function shareStyleLabel_() {
+  var el = shareEl_('sh-style'); if (!el) return;
+  el.textContent = SHARE.b2b ? 'Saved business customer: the message has the wholesale line and the catalog link.' : 'Direct customer (any name and number): the message has no wholesale or MRP wording and no website link.';
+}
 function shareItems_() { return SHARE.fmt === 'xlsx' ? getExportItems() : (SHARE.fmt === 'msg' ? getExportItems() : getPdfItems()); }
 
 function shareMsgText_() {
   var emp = EMP_PROFILE.name || 'our team';
   var name = (shareEl_('sh-hello').value || '').trim() || (shareEl_('sh-name').value || '').trim();
-  var d2c = shareEl_('sh-type').value === 'd2c';
+  var d2c = !SHARE.b2b;
   var items = shareItems_(), n = items.length;
   var cats = []; items.forEach(function(p){ if (p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
   var catTxt = cats.length > 3 ? cats.slice(0, 3).join(', ') + ' and more' : cats.join(', ');
@@ -3117,6 +3172,7 @@ function shareSetFmt_(fmt, first) {
   SHARE.fmt = fmt; SHARE.file = null; SHARE.ready = false; SHARE.token++;
   if (!SHARE.presetLink) SHARE.link = '';
   var make = shareEl_('sh-make'), dl = shareEl_('sh-dl'), wa = shareEl_('sh-wa'), st = shareEl_('sh-status');
+  shareEl_('sh-share').style.display = 'none'; shareEl_('sh-note').style.display = (fmt === 'pdf' || fmt === 'xlsx') ? 'block' : 'none';
   make.style.display = (fmt === 'flip' && !SHARE.presetLink) ? '' : 'none';
   dl.style.display = (fmt === 'pdf' || fmt === 'xlsx') ? '' : 'none';
   dl.disabled = true; wa.disabled = true;
@@ -3145,6 +3201,7 @@ async function shareBuildFile_() {
     }
     SHARE.ready = true;
     shareEl_('sh-dl').disabled = false; shareEl_('sh-wa').disabled = false;
+    try { if (navigator.canShare && navigator.canShare({ files: [SHARE.file] })) shareEl_('sh-share').style.display = ''; } catch (e) {}
     st.style.color = '#2E7D32'; st.textContent = 'File is ready (' + (SHARE.file.size / 1024 < 1024 ? Math.round(SHARE.file.size / 1024) + ' KB' : (SHARE.file.size / 1048576).toFixed(1) + ' MB') + ').';
   } catch (e) { st.style.color = '#C0392B'; st.textContent = 'Could not make the file: ' + (e && e.message || e); }
 }
@@ -3170,7 +3227,7 @@ async function buildShareCatalogPdf_(my) {
   var PW = 210, PH = 297, M = 10, GAP = 5, COLS = 3, ROWS = 4;
   var cw = (PW - 2 * M - GAP * (COLS - 1)) / COLS, top = 30, ch = (PH - top - 12 - GAP * (ROWS - 1)) / ROWS;
   var today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
-  var d2c = shareEl_('sh-type').value === 'd2c';
+  var d2c = !SHARE.b2b;
   var perPage = COLS * ROWS, pages = Math.ceil(items.length / perPage);
   var catName = activeCat === 'ALL' ? 'All collections' : activeCat;
   for (var pg = 0; pg < pages; pg++) {
@@ -3185,12 +3242,12 @@ async function buildShareCatalogPdf_(my) {
       var col = k % COLS, row = Math.floor(k / COLS);
       var x = M + col * (cw + GAP), y = top + row * (ch + GAP);
       doc.setDrawColor(224, 216, 200); doc.rect(x, y, cw, ch);
-      var im = imgs[pg * perPage + k], bw = cw - 4, bh = ch - 17;
+      var im = imgs[pg * perPage + k], bw = cw - 4, bh = ch - 22;
       if (im) { var kk = Math.min(bw / im.w, bh / im.h), w = im.w * kk, h = im.h * kk; doc.addImage(im.d, 'JPEG', x + 2 + (bw - w) / 2, y + 2 + (bh - h) / 2, w, h); }
       else { doc.setFillColor(245, 240, 232); doc.rect(x + 2, y + 2, bw, bh, 'F'); doc.setFontSize(7); doc.setTextColor(170, 170, 170); doc.text('No image', x + cw / 2, y + bh / 2 + 2, { align: 'center' }); }
-      doc.setFont('courier', 'bold'); doc.setFontSize(8.5); doc.setTextColor(139, 111, 31); doc.text(String(p.sku), x + 2.5, y + ch - 10);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(26, 22, 18);
-      doc.text(doc.splitTextToSize(String(p.cat || ''), cw - 5)[0] || '', x + 2.5, y + ch - 5.5);
+      doc.setFont('courier', 'bold'); doc.setFontSize(8.5); doc.setTextColor(139, 111, 31); doc.text(String(p.sku), x + 2.5, y + ch - 17.5);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(26, 22, 18);
+      doc.text(doc.splitTextToSize(titleOf_(p.sku) || String(p.cat || ''), cw - 5).slice(0, 2), x + 2.5, y + ch - 13.6, { lineHeightFactor: 1.15 });
       doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('Rs ' + Number(p.mrp).toLocaleString('en-IN'), x + cw - 2.5, y + ch - 3, { align: 'right' });
     });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(130, 130, 130);
@@ -3251,6 +3308,15 @@ function shareCopyMsg_() {
   var t = shareEl_('sh-msg').value;
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ shareEl_('sh-status').style.color = '#2E7D32'; shareEl_('sh-status').textContent = 'Message copied.'; })
     .catch(function(){ prompt('Copy this message:', t); });
+}
+async function shareFileDirect_() {
+  if (!SHARE.file) return;
+  var msg = shareEl_('sh-msg').value, st = shareEl_('sh-status'), name = (shareEl_('sh-name').value || '').trim();
+  try {
+    await navigator.share({ files: [SHARE.file], text: msg });
+    logActivity('Catalog Shared (WhatsApp)', 'Share sheet', name, (SHARE.fmt === 'xlsx' ? 'Excel' : 'PDF') + ' | ' + shareItems_().length + ' products');
+    st.style.color = '#2E7D32'; st.textContent = 'Shared. In WhatsApp choose the customer.';
+  } catch (e) { if (!e || e.name !== 'AbortError') { st.style.color = '#C0392B'; st.textContent = 'This device could not share the file. Use Send on WhatsApp and attach the downloaded file.'; } }
 }
 async function shareSend_() {
   var msg = shareEl_('sh-msg').value, name = (shareEl_('sh-name').value || '').trim(), st = shareEl_('sh-status');
@@ -3346,14 +3412,7 @@ function getPriceRange(p) {
 function getFiltered() {
   const cats = getCatsForNav(activeCat);
   let list = cats ? PRODUCTS.filter(p => cats.includes(p.cat)) : PRODUCTS;
-  if (searchQ) {
-    const q = searchQ.toLowerCase().replace(/[-_\s]/g, ''); // strip dashes/spaces for flexible match
-    list = list.filter(p => {
-      const skuClean = p.sku.toLowerCase().replace(/[-_\s]/g, '');
-      const catClean = p.cat.toLowerCase();
-      return skuClean.includes(q) || p.sku.toLowerCase().includes(searchQ.toLowerCase()) || catClean.includes(q);
-    });
-  }
+  if (searchQ) list = list.filter(p => searchMatch_(p, searchQ));
   // Location filter: with a subset of locations chosen, drop products that have
   // nothing at those locations (made-to-order capacity still counts).
   if (LOC_SEL) list = list.filter(p => !p.loc || totalAvail(p) > 0);
@@ -3442,14 +3501,7 @@ function buildFilterSidebar() {
   const cats = getCatsForNav(activeCat);
   let inCat = cats ? PRODUCTS.filter(p => cats.includes(p.cat)) : PRODUCTS;
 
-  if (searchQ) {
-    const q = searchQ.toLowerCase().replace(/[-_\s]/g, '');
-    inCat = inCat.filter(p => {
-      const skuClean = p.sku.toLowerCase().replace(/[-_\s]/g, '');
-      const catClean = p.cat.toLowerCase();
-      return skuClean.includes(q) || p.sku.toLowerCase().includes(searchQ.toLowerCase()) || catClean.includes(q);
-    });
-  }
+  if (searchQ) inCat = inCat.filter(p => searchMatch_(p, searchQ));
 
   const sfSidebar = document.getElementById('stock-sel')?.value || 'all';
   if (sfSidebar === 'in') {
@@ -3858,7 +3910,7 @@ function cardHTML(p) {
   const safeSku = p.sku.replace(/'/g, "\\'");
   const safeImg = p.img ? p.img.replace(/'/g, "\\'") : '';
   const imgTag = p.img
-    ? `<img src="${p.img}" alt="${p.sku}" loading="lazy" onclick="openLightbox('${safeImg}','${safeSku}')" onerror="this.outerHTML='<div class=\'noimg\' style=\'height:100%;display:flex;align-items:center;justify-content:center;color:#C2B58F;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase\'>No Image</div>'">`
+    ? `<img src="${p.img}" alt="${p.sku}" loading="lazy" onclick="openLightbox('${safeImg}','${safeSku}')" onerror="this.outerHTML='<div class=\\'noimg\\' style=\\'height:100%;display:flex;align-items:center;justify-content:center;color:#C2B58F;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase\\'>No Image</div>'">`
     : '<div class="noimg" style="height:100%;display:flex;align-items:center;justify-content:center;color:#C2B58F;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase">No Image</div>';
   const phStyle = p.img ? 'style="display:none"' : '';
   const action = oos ? `<span class="oos-lbl">Out of Stock</span>`
@@ -3916,10 +3968,57 @@ function cardHTML(p) {
     </div>
     <div class="pcard-body">
       <div class="pcard-sku">${p.sku}</div>
+      ${titleOf_(p.sku) ? '<div class="pcard-title" title="' + escT_(titleOf_(p.sku)) + '">' + escT_(titleOf_(p.sku)) + '</div>' : ''}
       <div class="pcard-cat">${p.cat}</div>
       <div class="pcard-foot"><div><div class="pcard-price-row"><div class="pcard-price"><span class="pcard-price-cur">Rs</span>${p.mrp.toLocaleString('en-IN')}</div>${(p.sale_price !== undefined && p.sale_price !== null) ? '<div class="pcard-price pcard-price-sale"><span class="pcard-price-cur">Sale Rs</span>'+p.sale_price.toLocaleString('en-IN')+'</div>' : ''}</div>${stockLine}${locLine}</div>${action}</div>${buyLine}${incLine}
     </div>
   </div>`;
+}
+
+// Partial codes ("WLPS 1026", "1026", words from the title) -> a short pick list with the FULL SKU code.
+// Click a row to put the full code in the search box. Codes that exist in Uniware but have no stock in the
+// catalog are shown too, marked "No stock" (staff can add them to the cart that way).
+function pickSuggestion_(sku) {
+  var inp = document.getElementById('search'); if (!inp) return;
+  inp.value = sku; onSearch();
+}
+function addNoStockFromSearch_(sku) {
+  var r = addNoStockLine_(sku, 1);
+  var qr = document.getElementById('search-quickresult'); if (qr) qr.style.display = 'none';
+  if (r === 'unknown') alert('This code is not in the Uniware item list.');
+}
+function searchSuggestionsHtml_(stripped) {
+  if (!searchQ || searchQ.length < 3) return '';
+  var qs = stripped.toLowerCase();
+  var rank = function(sku) { var a = String(sku).replace(/[-_\s]/g, '').toLowerCase(); return a.slice(-qs.length) === qs ? 0 : a.indexOf(qs) !== -1 ? 1 : 2; };
+  var hits = PRODUCTS.filter(function(p){ return !p.manual && searchMatch_(p, searchQ); });
+  hits.sort(function(a, b){ return rank(a.sku) - rank(b.sku) || String(a.sku).localeCompare(String(b.sku)); });
+  var row = function(sku, title, cat, mrp, right, click) {
+    return '<div ' + click + ' style="display:flex;align-items:center;gap:0.7rem;padding:0.45rem 0.2rem;border-bottom:1px solid var(--border);cursor:pointer">'
+      + '<div style="flex:1;min-width:0"><div style="font-family:var(--f-ui);font-size:0.66rem;letter-spacing:0.12em;color:var(--gold);font-weight:600">' + sku + '</div>'
+      + '<div style="font-family:var(--f-ui);font-size:0.72rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escT_(title || cat || '') + '</div></div>'
+      + '<div style="text-align:right;white-space:nowrap"><div style="font-family:var(--f-num);font-size:0.9rem;color:var(--dark)">' + (mrp ? 'Rs ' + Number(mrp).toLocaleString('en-IN') : '') + '</div>' + right + '</div></div>';
+  };
+  var html = '';
+  hits.slice(0, 6).forEach(function(p) {
+    var t = totalAvail(p);
+    html += row(p.sku, titleOf_(p.sku), p.cat, p.mrp, '<div style="font-family:var(--f-ui);font-size:0.58rem;color:' + (t > 0 ? 'var(--muted2)' : '#B03A2E') + '">' + (t > 0 ? t + ' in stock' : 'OUT OF STOCK') + '</div>', 'onclick="pickSuggestion_(\'' + String(p.sku).replace(/'/g, "\\'") + '\')"');
+  });
+  if (hits.length > 6) html += '<div style="padding:0.4rem 0.2rem;font-family:var(--f-ui);font-size:0.62rem;color:var(--muted)">+ ' + (hits.length - 6) + ' more in the list below. Type more of the code to narrow it down.</div>';
+  if (!hits.length) {
+    // nothing with stock matches: look in the Uniware item list (no stock in the catalog)
+    var found = [];
+    for (var k in ITEMS) {
+      var kc = k.replace(/[-_\s]/g, '').toLowerCase();
+      if (kc.indexOf(qs) !== -1) { found.push(k); if (found.length >= 5) break; }
+    }
+    found.forEach(function(k) {
+      var it = ITEMS[k];
+      html += row(k, it[0], it[2], it[1], '<div style="font-family:var(--f-ui);font-size:0.58rem;color:#B03A2E;font-weight:700">NO STOCK / not in catalog</div>'
+        + (EMP_PROFILE ? '<button onclick="event.stopPropagation();addNoStockFromSearch_(\'' + k.replace(/'/g, "\\'") + '\')" style="margin-top:3px;background:#B03A2E;color:#fff;border:none;padding:0.25rem 0.6rem;font-family:var(--f-ui);font-size:0.58rem;letter-spacing:0.08em;cursor:pointer">+ Add (no stock)</button>' : ''), '');
+    });
+  }
+  return html;
 }
 
 function onSearch() {
@@ -3945,6 +4044,7 @@ function onSearch() {
       + '<div style="flex:1;min-width:0">'
       + '<div style="font-family:var(--f-ui);font-size:0.62rem;letter-spacing:0.15em;color:var(--gold);font-weight:600">'+exactMatch.sku+'</div>'
       + '<div style="font-family:var(--f-display);font-size:1rem;color:var(--dark);margin:1px 0">'+exactMatch.cat+'</div>'
+      + (titleOf_(exactMatch.sku) ? '<div style="font-family:var(--f-ui);font-size:0.68rem;color:var(--ink);line-height:1.3;margin-bottom:2px">'+escT_(titleOf_(exactMatch.sku))+'</div>' : '')
       + '<div style="font-family:var(--f-num);font-size:1.05rem;color:var(--dark)">Rs '+exactMatch.mrp.toLocaleString('en-IN')+'</div>'
       + '<div style="font-family:var(--f-ui);font-size:0.6rem;color:var(--muted2);margin-top:1px">'+stockTxt+'</div>'
       + '</div>'
@@ -3956,7 +4056,8 @@ function onSearch() {
       )
       + '</div>';
   } else {
-    qr.style.display = 'none';
+    var sugHtml = searchSuggestionsHtml_(stripped);
+    if (sugHtml) { qr.style.display = 'block'; qr.innerHTML = sugHtml; } else { qr.style.display = 'none'; }
   }
 
   if (searchQ && document.getElementById('page-home').style.display !== 'none') showCatalog('ALL', true);
@@ -4574,14 +4675,14 @@ function buildCatalogWb_(items) {
   // layout: no group / last-bought / incoming columns (those are on-screen only).
   var showLoc = items.some(function(p){ return p.loc; }); // present once the 4 location columns exist in the Products sheet
   var LOC_KEYS = LOC_SEL ? LOC_SEL.slice() : ['Amrut Niwas', 'Chennai Store', 'Juhu Store', 'Kalaghoda Store'];
-  var header = ['Category', 'SKU'];
+  var header = ['Category', 'SKU', 'Title'];
   header.push('Qty Available');
   if (showLoc) header = header.concat(LOC_KEYS);
   header.push('Image');
 
   var rows = [header];
   items.forEach(function(p){
-    var row = [p.cat, p.sku];
+    var row = [p.cat, p.sku, titleOf_(p.sku)];
     row.push(totalAvail(p));
     if (showLoc) LOC_KEYS.forEach(function(k){ row.push(p.loc ? (p.loc[k] || 0) : ''); });
     row.push(p.img || '');
@@ -4602,7 +4703,7 @@ function buildCatalogWb_(items) {
     }
   }
 
-  ws['!cols'] = header.map(function(h){ return h === 'Image' ? {wch: 14} : (h === 'Category' ? {wch: 22} : {wch: 16}); });
+  ws['!cols'] = header.map(function(h){ return h === 'Image' ? {wch: 14} : (h === 'Category' ? {wch: 22} : (h === 'Title' ? {wch: 55} : {wch: 16})); });
 
   var wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Products');
@@ -4857,8 +4958,44 @@ function manualSkusInject_() {
   var m = manualSkusLoad_();
   Object.keys(m).forEach(function(k) {
     if (PRODUCTS.some(function(x){ return x.sku === k; })) return;
-    PRODUCTS.push({sku: k, cat: m[k].cat, mrp: Number(m[k].mrp) || 0, stock: 99999, raw: 0, img: '', gst: 0, loc: null, manual: true});
+    PRODUCTS.push({sku: k, cat: m[k].cat, mrp: Number(m[k].mrp) || 0, stock: 99999, raw: 0, img: '', gst: 0, loc: null, manual: true, ns: !!m[k].ns});
   });
+}
+// ---- NO STOCK lines (staff) ----
+// SKUs a customer lists in a bulk Excel / marked PDF that have no stock in the catalog (not there at all, or stock 0)
+// are put in the cart anyway, marked "NO STOCK - please recheck", so nothing is silently dropped. A code that
+// is in the Uniware item list (items.json) is added with its real MRP and category; the mark is kept in this
+// browser together with the cart.
+var NOSTOCK_KEY = 'tiehub_nostock_v1';
+var NOSTOCK = (function(){ try { return JSON.parse(localStorage.getItem(NOSTOCK_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+function nostockSave_() { try { localStorage.setItem(NOSTOCK_KEY, JSON.stringify(NOSTOCK)); } catch (e) {} }
+function addNoStockLine_(code, qty) {
+  var sku = String(code || '').trim().toUpperCase(); qty = Math.max(1, Math.floor(Number(qty)) || 1);
+  var p = findProductBySku_(sku);
+  if (!p) {
+    var it = ITEMS[sku]; if (!it) return 'unknown';
+    var m = manualSkusLoad_(); m[sku] = {cat: it[2] || 'Other', mrp: Number(it[1]) || 0, ns: 1}; manualSkusSave_(m); manualSkusInject_();
+  }
+  cart[sku] = (cart[sku] || 0) + qty;
+  NOSTOCK[sku] = 1; nostockSave_();
+  return 'nostock';
+}
+function bulkSummaryModal_(o) {
+  var old = document.getElementById('bulk-summary'); if (old) old.remove();
+  var chips = function(list, max) { return list.slice(0, max).map(function(s){ var t = titleOf_(s); return '<div style="padding:2px 0"><b>' + escT_(s) + '</b>' + (t ? ' <span style="color:var(--muted)">' + escT_(t.length > 70 ? t.slice(0, 68) + '...' : t) + '</span>' : '') + '</div>'; }).join('') + (list.length > max ? '<div style="color:var(--muted)">... and ' + (list.length - max) + ' more</div>' : ''); };
+  var box = function(color, bg, title, body) { return '<div style="border-left:4px solid ' + color + ';background:' + bg + ';padding:0.6rem 0.8rem;margin-top:0.7rem;font-family:var(--f-ui);font-size:0.74rem;line-height:1.45"><div style="font-weight:700;color:' + color + ';margin-bottom:3px">' + title + '</div>' + body + '</div>'; };
+  var html = '<div style="font-family:var(--f-ui);font-size:0.82rem;color:var(--ink)"><b>' + o.added + '</b> of <b>' + o.total + '</b> product' + (o.total === 1 ? '' : 's') + ' from &ldquo;' + escT_(o.fileName) + '&rdquo; added to the cart with stock.</div>';
+  if (o.noStock.length) html += box('#B03A2E', '#FBEDEA', o.noStock.length + ' with NO STOCK (not in the catalog / stock 0)', '<div style="margin-bottom:4px">They are in your cart marked <b>NO STOCK</b>. Please recheck them, or remove them.</div>' + chips(o.noStock, 25));
+  if (o.reduced.length) html += box('#B7791F', '#FBF3DC', o.reduced.length + ' with quantity reduced to the available stock', o.reduced.slice(0, 15).map(function(r){ return '<div><b>' + escT_(r[0]) + '</b>: asked ' + r[1] + ', added ' + r[2] + '</div>'; }).join('') + (o.reduced.length > 15 ? '<div style="color:var(--muted)">... and ' + (o.reduced.length - 15) + ' more</div>' : ''));
+  if (o.unknown.length) html += box('#6B3FA0', '#F3EEF9', o.unknown.length + ' code(s) not recognised, NOT added', '<div style="margin-bottom:4px">These are not in the catalog or the Uniware item list. Check the spelling.</div>' + chips(o.unknown, 25));
+  var m = document.createElement('div');
+  m.id = 'bulk-summary';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(26,22,16,0.85);z-index:700;display:flex;align-items:center;justify-content:center;padding:0.8rem';
+  m.innerHTML = '<div style="background:var(--cream);max-width:560px;width:100%;max-height:92vh;display:flex;flex-direction:column;border-top:3px solid var(--gold)">'
+    + '<div style="padding:0.9rem 1.2rem;border-bottom:1px solid var(--border);font-family:var(--f-display);font-size:1.2rem;color:var(--dark)">Bulk order read</div>'
+    + '<div style="padding:0.9rem 1.2rem;overflow-y:auto">' + html + '</div>'
+    + '<div style="padding:0.8rem 1.2rem;border-top:1px solid var(--border);text-align:right"><button onclick="document.getElementById(\'bulk-summary\').remove();if(Object.keys(cart).length)togglePanel()" style="background:var(--dark);color:var(--cream);border:none;padding:0.7rem 1.4rem;font-family:var(--f-ui);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer">Open cart</button></div></div>';
+  document.body.appendChild(m);
 }
 function findProductBySku_(code) {
   var c = String(code || '').trim().toUpperCase();
@@ -4889,7 +5026,13 @@ function addBySkuGo_() {
     document.getElementById('addsku-code').value = ''; document.getElementById('addsku-qty').value = 1;
     return;
   }
-  addSkuMsg_('<b>' + code + '</b> is not in the catalog.', '#B03A2E');
+  if (ITEMS[code]) {
+    addNoStockLine_(code, qty);
+    addSkuMsg_('Added <b>' + code + '</b> (' + escT_(ITEMS[code][0]) + ') x ' + qty + ' marked <b>NO STOCK</b>: it is not in the catalog. Please recheck.', '#B03A2E');
+    document.getElementById('addsku-code').value = ''; document.getElementById('addsku-qty').value = 1;
+    return;
+  }
+  addSkuMsg_('<b>' + code + '</b> is not in the catalog or the Uniware item list.', '#B03A2E');
   setupAddSkuBox_();
   document.getElementById('addsku-manual').style.display = 'block';
   document.getElementById('addsku-mrp').focus();
@@ -4935,7 +5078,7 @@ function applyUrlAddSku_() {
 function addItem(sku) { cart[sku]=1; sync(); }
 function changeQty(sku,d) {
   var p = PRODUCTS.find(x=>x.sku===sku);
-  var max = p ? totalAvail(p) : 9999;
+  var max = (p && !NOSTOCK[sku] && !p.ns) ? totalAvail(p) : 9999;
   var next = (cart[sku]||0)+d;
   if (next > max) { next = max; }
   cart[sku] = next;
@@ -4945,6 +5088,7 @@ function changeQty(sku,d) {
 function removeItem(sku) { delete cart[sku]; sync(); }
 function clearCart() { cart = {}; sync(); }
 function saveCart() {
+  try { Object.keys(NOSTOCK).forEach(function(k){ if (!cart[k]) delete NOSTOCK[k]; }); nostockSave_(); } catch(e) {}
   try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch(e) {}
 }
 function sync() { saveCart(); updateCartCount(); renderProducts(); renderPanel(); }
@@ -5132,10 +5276,12 @@ function cartPickInfo_(i, qty) {
   return {pick: pick, color: color};
 }
 function cartLocLineHTML_(p, qty) {
-  if (EMP_PROFILE && p.manual) return '<div style="margin-top:3px;font-size:0.68rem;color:#7A5C00;font-weight:600">Manual SKU - stock not checked</div>';
-  if (!EMP_PROFILE || !p.loc) return '';
+  var ns = !!(EMP_PROFILE && (NOSTOCK[p.sku] || p.ns));
+  var nsHtml = ns ? '<div style="margin-top:3px;font-size:0.7rem;color:#B03A2E;font-weight:700">NO STOCK - not available in Uniware. Please recheck.</div>' : '';
+  if (EMP_PROFILE && p.manual) return ns ? nsHtml : '<div style="margin-top:3px;font-size:0.68rem;color:#7A5C00;font-weight:600">Manual SKU - stock not checked</div>';
+  if (!EMP_PROFILE || !p.loc) return nsHtml;
   var i = cartLocInfo_(p, qty), pi = cartPickInfo_(i, qty), pick = pi.pick, color = pi.color;
-  return '<div style="margin-top:3px;font-size:0.68rem;line-height:1.45;color:var(--ink)">Warehouse <b>' + i.wh + '</b> &middot; Juhu <b>' + i.ju + '</b>'
+  return nsHtml + '<div style="margin-top:3px;font-size:0.68rem;line-height:1.45;color:var(--ink)">Warehouse <b>' + i.wh + '</b> &middot; Juhu <b>' + i.ju + '</b>'
     + '<div style="color:' + color + ';font-weight:600">' + pick + '</div></div>';
 }
 function cartLocSummaryHTML_(keys) {
@@ -5183,6 +5329,7 @@ function renderPanel() {
       <div class="oi-info">
         <div class="oi-sku">${sku}</div>
         <div class="oi-name">${p.cat}</div>
+        ${titleOf_(sku) ? '<div style="font-size:0.7rem;color:var(--muted);line-height:1.3;margin-bottom:2px">' + escT_(titleOf_(sku)) + '</div>' : ''}
         <div class="oi-price">Rs ${p.mrp.toLocaleString('en-IN')} x ${qty} = Rs ${(p.mrp*qty).toLocaleString('en-IN')}</div>
         ${cartLocLineHTML_(p, qty)}
         <div class="oi-actions">
@@ -5305,7 +5452,8 @@ async function buildCartPdf_(rows, imgs) {
         var lines = doc.splitTextToSize(pi.pick, cols[8][1] - 3).slice(0, 3);
         doc.text(lines, xs[8] + 2, cy - (lines.length - 1) * 1.7);
       } else if (p.manual) {
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(122, 92, 0); doc.text('Manual SKU - stock not checked', xs[8] + 2, cy);
+        var nsP = (p.ns || NOSTOCK[p.sku]);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(nsP ? 176 : 122, nsP ? 58 : 92, nsP ? 46 : 0); doc.text(nsP ? 'NO STOCK - please recheck' : 'Manual SKU - stock not checked', xs[8] + 2, cy);
       } else {
         doc.setTextColor(150, 150, 150); doc.text('-', xs[6] + cols[6][1] / 2, cy, {align: 'center'}); doc.text('-', xs[7] + cols[7][1] / 2, cy, {align: 'center'});
       }
@@ -5367,7 +5515,7 @@ function exportCartExcel() {
     var extra = [];
     if (withLoc) {
       var li = cartLocInfo_(p, qty);
-      extra = p.manual ? ['', '', 'Manual SKU - stock not checked'] : [li.wh, li.ju, li.kind === 'wh' ? 'Warehouse' : li.kind === 'ju' ? 'Juhu (last pieces)' : li.kind === 'both' ? (li.fromWh + ' warehouse + ' + li.fromJu + ' Juhu') : ('Short by ' + li.short)];
+      extra = (p.ns || NOSTOCK[sku]) ? [p.manual ? '' : li.wh, p.manual ? '' : li.ju, 'NO STOCK - please recheck'] : p.manual ? ['', '', 'Manual SKU - stock not checked'] : [li.wh, li.ju, li.kind === 'wh' ? 'Warehouse' : li.kind === 'ju' ? 'Juhu (last pieces)' : li.kind === 'both' ? (li.fromWh + ' warehouse + ' + li.fromJu + ' Juhu') : ('Short by ' + li.short)];
     }
     rows.push([sku, p.cat, qty, p.mrp, total].concat(extra));
   });
